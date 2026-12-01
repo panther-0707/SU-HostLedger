@@ -8,3 +8,15 @@
 5. Update later with `./deploy/update.sh`.
 
 The unit files point at one exact Node version (`v22.23.5`). If you change Node with nvm, edit them.
+
+## Off-site backups on a homelab
+
+Tardis writes a database backup every night. To keep a copy somewhere else, the homelab pulls them:
+
+1. On the homelab: `sudo apt install rsync sqlite3 age`, then `ssh-keygen -t ed25519` (no passphrase) and add the public key to `~/.ssh/authorized_keys` on Tardis.
+2. Copy `deploy/homelab-pull-backups.sh` to the homelab and test it: `TARDIS_HOST=panther@<tardis-address> ./homelab-pull-backups.sh`
+3. Run it every morning (after Tardis's 03:30 backup): `crontab -e` and add
+   `30 5 * * * TARDIS_HOST=panther@<tardis-address> /home/panther/homelab-pull-backups.sh >> /home/panther/backup.log 2>&1`
+4. Once in a while, restore the newest copy somewhere harmless and open it, because a backup you have never restored is only a hope.
+
+Backups contain hosts' personal data. Keep the homelab disk encrypted or set `AGE_RECIPIENT` and store the private key elsewhere, and never put backups in a shared folder.
