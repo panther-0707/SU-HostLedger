@@ -258,7 +258,9 @@ export function calculateLevy(booking: BookingInput, property: PropertyContext):
  * The levy is due when the guest takes entry, so it's the check-in date,
  * moved forward to the scheme start for stays that straddle it.
  */
-export function returnDateFor(booking: Pick<BookingInput, "checkIn">, j: Jurisdiction): ISODate {
-  if (j.liveFrom && booking.checkIn < j.liveFrom) return j.liveFrom;
+export function returnDateFor(booking: Pick<BookingInput, "checkIn" | "checkOut">, j: Jurisdiction): ISODate {
+  // Only stays that run past the start date move into the first return;
+  // stays that ended before the levy began keep their own date (and fall outside every return).
+  if (j.liveFrom && booking.checkIn < j.liveFrom && booking.checkOut > j.liveFrom) return j.liveFrom;
   return booking.checkIn;
 }

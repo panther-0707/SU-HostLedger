@@ -1,0 +1,561 @@
+/**
+ * Data access. Every function that reads or writes a host's data takes the
+ * user id and filters by it, so one account can never touch another's rows.
+ */
+import { createHash, randomBytes } from "node:crypto";
+import { getDb, newId } from "@/lib/db";
+import type { ISODate } from "@/lib/dates";
+import type { Pence } from "@/lib/money";
+import type { AccommodationType, BookingStatus, PropertyContext } from "@/lib/levy/types";
+import type { Channel } from "@/lib/import/csv";
+import type { ReturnBooking } from "@/lib/levy/returns";
+
+/* ---------- users ---------- */
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  plan: string;
+  otherIncomePence: Pence;
+  createdAt: string;
+}
+
+interface UserRow {
+  id: string;
+  email: string;
+  name: string;
+  plan: string;
+  other_income_pence: number;
+  created_at: string;
+  password_hash: string;
+}
+
+const toUser = (r: UserRow): User => ({
+  id: r.id,
+  email: r.email,
+  name: r.name,
+  plan: r.plan,
+  otherIncomePence: r.other_income_pence,
+  createdAt: r.created_at,
+});
+
+export function createUser(input: { email: string; name: string; passwordHash: string }): User {
+  const id = newId();
+  getDb()
+    .prepare("INSERT INTO users (id, email, name, password_hash) VALUES (?, ?, ?, ?)")
+    .run(id, input.email.trim().toLowerCase(), input.name.trim(), input.passwordHash);
+  return findUserById(id)!;
+}
+
+export function findUserByEmail(email: string): (User & { passwordHash: string }) | null {
+  const r = getDb().prepare("SELECT * FROM users WHERE email = ?").get(email.trim().toLowerCase()) as
+    | UserRow
+    | undefined;
+  return r ? { ...toUser(r), passwordHash: r.password_hash } : null;
+}
+
+export function findUserById(id: string): User | null {
+  const r = getDb().prepare("SELECT * FROM users WHERE id = ?").get(id) as UserRow | undefined;
+  return r ? toUser(r) : null;
+}
+
+export function updateUserProfile(userId: string, input: { name: string; otherIncomePence: Pence }): void {
+  getDb()
+    .prepare("UPDATE users SET name = ?, other_income_pence = ? WHERE id = ?")
+    .run(input.name.trim(), input.otherIncomePence, userId);
+}
+
+export function updateUserPassword(userId: string, passwordHash: string): void {
+  getDb().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(passwordHash, userId);
+}
+
+export function deleteUser(userId: string): void {
+  getDb().prepare("DELETE FROM users WHERE id = ?").run(userId);
+}
+
+/* ---------- sessions ---------- */
+
+const SESSION_DAYS = 30;
+
+function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export function createSession(userId: string): { token: string; expiresAt: Date } {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
+  getDb()
+    .prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)")
+    .run(hashToken(token), userId, expiresAt.toISOString());
+  return { token, expiresAt };
+}
+
+export function findUserBySessionToken(token: string): User | null {
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT u.* , s.expires_at AS s_expires FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`,
+    )
+    .get(hashToken(token)) as (UserRow & { s_expires: string }) | undefined;
+  if (!row) return null;
+  if (new Date(row.s_expires).getTime() < Date.now()) {
+    db.prepare("DELETE FROM sessions WHERE id = ?").run(hashToken(token));
+    return null;
+  }
+  return toUser(row);
+}
+
+export function deleteSession(token: string): void {
+  getDb().prepare("DELETE FROM sessions WHERE id = ?").run(hashToken(token));
+}
+
+export function deleteSessionsForUser(userId: string): void {
+  getDb().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+}
+
+/* ---------- properties ---------- */
+
+export interface Property extends PropertyContext {
+  id: string;
+  userId: string;
+  name: string;
+  address: string;
+  postcode: string;
+  licenceNumber: string | null;
+  licenceExpiry: ISODate | null;
+  registrationNumber: string | null;
+  createdAt: string;
+}
+
+export type PropertyInput = Omit<Property, "id" | "userId" | "createdAt">;
+
+interface PropertyRow {
+  id: string;
+  user_id: string;
+  name: string;
+  address: string;
+  postcode: string;
+  jurisdiction_id: string;
+  accommodation_type: string;
+  vat_registered: number;
+  prices_include_vat: number;
+  licence_number: string | null;
+  licence_expiry: string | null;
+  registration_number: string | null;
+  created_at: string;
+}
+
+const toProperty = (r: PropertyRow): Property => ({
+  id: r.id,
+  userId: r.user_id,
+  name: r.name,
+  address: r.address,
+  postcode: r.postcode,
+  jurisdictionId: r.jurisdiction_id,
+  accommodationType: r.accommodation_type as AccommodationType,
+  vatRegistered: !!r.vat_registered,
+  pricesIncludeVat: !!r.prices_include_vat,
+  licenceNumber: r.licence_number,
+  licenceExpiry: r.licence_expiry,
+  registrationNumber: r.registration_number,
+  createdAt: r.created_at,
+});
+
+export function listProperties(userId: string): Property[] {
+  return (
+    getDb().prepare("SELECT * FROM properties WHERE user_id = ? ORDER BY name COLLATE NOCASE").all(userId) as PropertyRow[]
+  ).map(toProperty);
+}
+
+export function getProperty(userId: string, id: string): Property | null {
+  const r = getDb().prepare("SELECT * FROM properties WHERE user_id = ? AND id = ?").get(userId, id) as
+    | PropertyRow
+    | undefined;
+  return r ? toProperty(r) : null;
+}
+
+export function createProperty(userId: string, p: PropertyInput): Property {
+  const id = newId();
+  getDb()
+    .prepare(
+      `INSERT INTO properties (id, user_id, name, address, postcode, jurisdiction_id, accommodation_type,
+        vat_registered, prices_include_vat, licence_number, licence_expiry, registration_number)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      id,
+      userId,
+      p.name,
+      p.address,
+      p.postcode,
+      p.jurisdictionId,
+      p.accommodationType,
+      p.vatRegistered ? 1 : 0,
+      p.pricesIncludeVat ? 1 : 0,
+      p.licenceNumber,
+      p.licenceExpiry,
+      p.registrationNumber,
+    );
+  return getProperty(userId, id)!;
+}
+
+export function updateProperty(userId: string, id: string, p: PropertyInput): boolean {
+  const res = getDb()
+    .prepare(
+      `UPDATE properties SET name = ?, address = ?, postcode = ?, jurisdiction_id = ?, accommodation_type = ?,
+        vat_registered = ?, prices_include_vat = ?, licence_number = ?, licence_expiry = ?, registration_number = ?
+       WHERE user_id = ? AND id = ?`,
+    )
+    .run(
+      p.name,
+      p.address,
+      p.postcode,
+      p.jurisdictionId,
+      p.accommodationType,
+      p.vatRegistered ? 1 : 0,
+      p.pricesIncludeVat ? 1 : 0,
+      p.licenceNumber,
+      p.licenceExpiry,
+      p.registrationNumber,
+      userId,
+      id,
+    );
+  return res.changes > 0;
+}
+
+export function deleteProperty(userId: string, id: string): boolean {
+  return getDb().prepare("DELETE FROM properties WHERE user_id = ? AND id = ?").run(userId, id).changes > 0;
+}
+
+/* ---------- bookings ---------- */
+
+export interface Booking extends ReturnBooking {
+  userId: string;
+  propertyId: string;
+  channel: Channel;
+  cleaningFeePence: Pence;
+  cleaningOptional: boolean;
+  extrasPence: Pence;
+  source: "manual" | "csv" | "email" | "demo";
+  notes: string;
+  createdAt: string;
+}
+
+export interface BookingInput {
+  propertyId: string;
+  channel: Channel;
+  reference: string | null;
+  guestName: string | null;
+  bookingDate: ISODate | null;
+  checkIn: ISODate;
+  checkOut: ISODate;
+  adults: number;
+  children: number;
+  accommodationPence: Pence;
+  cleaningFeePence: Pence;
+  cleaningOptional: boolean;
+  extrasPence: Pence;
+  nightlyPence: Pence[] | null;
+  status: BookingStatus;
+  source: Booking["source"];
+  notes: string;
+}
+
+interface BookingRow {
+  id: string;
+  user_id: string;
+  property_id: string;
+  channel: string;
+  reference: string | null;
+  guest_name: string | null;
+  booking_date: string | null;
+  check_in: string;
+  check_out: string;
+  adults: number;
+  children: number;
+  accommodation_pence: number;
+  cleaning_fee_pence: number;
+  cleaning_optional: number;
+  extras_pence: number;
+  nightly_pence: string | null;
+  status: string;
+  source: string;
+  notes: string;
+  created_at: string;
+}
+
+function parseNightly(s: string | null): Pence[] | null {
+  if (!s) return null;
+  try {
+    const v = JSON.parse(s);
+    return Array.isArray(v) && v.every((n) => Number.isInteger(n)) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+const toBooking = (r: BookingRow): Booking => ({
+  id: r.id,
+  userId: r.user_id,
+  propertyId: r.property_id,
+  channel: r.channel as Channel,
+  reference: r.reference,
+  guestName: r.guest_name,
+  bookingDate: r.booking_date,
+  checkIn: r.check_in,
+  checkOut: r.check_out,
+  adults: r.adults,
+  children: r.children,
+  accommodationPence: r.accommodation_pence,
+  cleaningFeePence: r.cleaning_fee_pence,
+  cleaningOptional: !!r.cleaning_optional,
+  extrasPence: r.extras_pence,
+  nightlyPence: parseNightly(r.nightly_pence),
+  status: r.status as BookingStatus,
+  source: r.source as Booking["source"],
+  notes: r.notes,
+  createdAt: r.created_at,
+});
+
+export interface BookingFilter {
+  propertyId?: string;
+  from?: ISODate;
+  to?: ISODate;
+  status?: BookingStatus;
+  channel?: Channel;
+  q?: string;
+  limit?: number;
+  offset?: number;
+}
+
+function bookingWhere(userId: string, f: BookingFilter): { sql: string; params: unknown[] } {
+  const clauses = ["user_id = ?"];
+  const params: unknown[] = [userId];
+  if (f.propertyId) {
+    clauses.push("property_id = ?");
+    params.push(f.propertyId);
+  }
+  if (f.from) {
+    clauses.push("check_in >= ?");
+    params.push(f.from);
+  }
+  if (f.to) {
+    clauses.push("check_in <= ?");
+    params.push(f.to);
+  }
+  if (f.status) {
+    clauses.push("status = ?");
+    params.push(f.status);
+  }
+  if (f.channel) {
+    clauses.push("channel = ?");
+    params.push(f.channel);
+  }
+  if (f.q) {
+    clauses.push("(guest_name LIKE ? OR reference LIKE ?)");
+    params.push(`%${f.q}%`, `%${f.q}%`);
+  }
+  return { sql: clauses.join(" AND "), params };
+}
+
+export function listBookings(userId: string, f: BookingFilter = {}): Booking[] {
+  const { sql, params } = bookingWhere(userId, f);
+  const limit = f.limit ?? 1000;
+  const offset = f.offset ?? 0;
+  return (
+    getDb()
+      .prepare(`SELECT * FROM bookings WHERE ${sql} ORDER BY check_in DESC, created_at DESC LIMIT ? OFFSET ?`)
+      .all(...params, limit, offset) as BookingRow[]
+  ).map(toBooking);
+}
+
+export function countBookings(userId: string, f: BookingFilter = {}): number {
+  const { sql, params } = bookingWhere(userId, f);
+  return (getDb().prepare(`SELECT COUNT(*) AS n FROM bookings WHERE ${sql}`).get(...params) as { n: number }).n;
+}
+
+export function getBooking(userId: string, id: string): Booking | null {
+  const r = getDb().prepare("SELECT * FROM bookings WHERE user_id = ? AND id = ?").get(userId, id) as
+    | BookingRow
+    | undefined;
+  return r ? toBooking(r) : null;
+}
+
+function bookingParams(b: BookingInput): unknown[] {
+  return [
+    b.propertyId,
+    b.channel,
+    b.reference,
+    b.guestName,
+    b.bookingDate,
+    b.checkIn,
+    b.checkOut,
+    b.adults,
+    b.children,
+    b.accommodationPence,
+    b.cleaningFeePence,
+    b.cleaningOptional ? 1 : 0,
+    b.extrasPence,
+    b.nightlyPence ? JSON.stringify(b.nightlyPence) : null,
+    b.status,
+    b.source,
+    b.notes,
+  ];
+}
+
+export function createBooking(userId: string, b: BookingInput): Booking {
+  if (!getProperty(userId, b.propertyId)) throw new Error("Property not found");
+  const id = newId();
+  getDb()
+    .prepare(
+      `INSERT INTO bookings (id, user_id, property_id, channel, reference, guest_name, booking_date, check_in, check_out,
+        adults, children, accommodation_pence, cleaning_fee_pence, cleaning_optional, extras_pence, nightly_pence,
+        status, source, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(id, userId, ...bookingParams(b));
+  return getBooking(userId, id)!;
+}
+
+export function updateBooking(userId: string, id: string, b: BookingInput): boolean {
+  if (!getProperty(userId, b.propertyId)) return false;
+  const res = getDb()
+    .prepare(
+      `UPDATE bookings SET property_id = ?, channel = ?, reference = ?, guest_name = ?, booking_date = ?, check_in = ?,
+        check_out = ?, adults = ?, children = ?, accommodation_pence = ?, cleaning_fee_pence = ?, cleaning_optional = ?,
+        extras_pence = ?, nightly_pence = ?, status = ?, source = ?, notes = ?, updated_at = datetime('now')
+       WHERE user_id = ? AND id = ?`,
+    )
+    .run(...bookingParams(b), userId, id);
+  return res.changes > 0;
+}
+
+export function deleteBooking(userId: string, id: string): boolean {
+  return getDb().prepare("DELETE FROM bookings WHERE user_id = ? AND id = ?").run(userId, id).changes > 0;
+}
+
+export function findBookingByReference(
+  userId: string,
+  propertyId: string,
+  channel: Channel,
+  reference: string,
+): Booking | null {
+  const r = getDb()
+    .prepare("SELECT * FROM bookings WHERE user_id = ? AND property_id = ? AND channel = ? AND reference = ?")
+    .get(userId, propertyId, channel, reference) as BookingRow | undefined;
+  return r ? toBooking(r) : null;
+}
+
+/** Insert or update imported bookings in one transaction. Matching is by property + channel + reference. */
+export function importBookings(
+  userId: string,
+  items: BookingInput[],
+): { created: number; updated: number } {
+  let created = 0;
+  let updated = 0;
+  const db = getDb();
+  db.transaction(() => {
+    for (const b of items) {
+      const existing = b.reference ? findBookingByReference(userId, b.propertyId, b.channel, b.reference) : null;
+      if (existing) {
+        updateBooking(userId, existing.id, { ...b, notes: existing.notes || b.notes });
+        updated++;
+      } else {
+        createBooking(userId, b);
+        created++;
+      }
+    }
+  })();
+  return { created, updated };
+}
+
+/* ---------- expenses ---------- */
+
+export interface Expense {
+  id: string;
+  propertyId: string | null;
+  date: ISODate;
+  category: string;
+  description: string;
+  amountPence: Pence;
+}
+
+export function listExpenses(userId: string, from?: ISODate, to?: ISODate): Expense[] {
+  return (
+    getDb()
+      .prepare(
+        `SELECT id, property_id AS propertyId, date, category, description, amount_pence AS amountPence
+         FROM expenses WHERE user_id = ? AND date >= ? AND date <= ? ORDER BY date DESC`,
+      )
+      .all(userId, from ?? "0000-01-01", to ?? "9999-12-31") as Expense[]
+  );
+}
+
+export function createExpense(userId: string, e: Omit<Expense, "id">): void {
+  if (e.propertyId && !getProperty(userId, e.propertyId)) throw new Error("Property not found");
+  getDb()
+    .prepare(
+      "INSERT INTO expenses (id, user_id, property_id, date, category, description, amount_pence) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    )
+    .run(newId(), userId, e.propertyId, e.date, e.category, e.description, e.amountPence);
+}
+
+export function deleteExpense(userId: string, id: string): boolean {
+  return getDb().prepare("DELETE FROM expenses WHERE user_id = ? AND id = ?").run(userId, id).changes > 0;
+}
+
+/* ---------- filings ---------- */
+
+export interface Filing {
+  propertyId: string;
+  jurisdictionId: string;
+  periodKey: string;
+  levyDuePence: Pence;
+  payablePence: Pence;
+  filedAt: string | null;
+  paidAt: string | null;
+  reference: string | null;
+}
+
+export function listFilings(userId: string): Filing[] {
+  return getDb()
+    .prepare(
+      `SELECT property_id AS propertyId, jurisdiction_id AS jurisdictionId, period_key AS periodKey,
+        levy_due_pence AS levyDuePence, payable_pence AS payablePence, filed_at AS filedAt, paid_at AS paidAt, reference
+       FROM filings WHERE user_id = ?`,
+    )
+    .all(userId) as Filing[];
+}
+
+export function recordFiling(
+  userId: string,
+  f: { propertyId: string; jurisdictionId: string; periodKey: string; levyDuePence: Pence; payablePence: Pence },
+  action: "filed" | "paid" | "unfiled" | "unpaid",
+  reference?: string | null,
+): void {
+  if (!getProperty(userId, f.propertyId)) throw new Error("Property not found");
+  const db = getDb();
+  db.prepare(
+    `INSERT INTO filings (id, user_id, property_id, jurisdiction_id, period_key, levy_due_pence, payable_pence)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(property_id, jurisdiction_id, period_key)
+     DO UPDATE SET levy_due_pence = excluded.levy_due_pence, payable_pence = excluded.payable_pence`,
+  ).run(newId(), userId, f.propertyId, f.jurisdictionId, f.periodKey, f.levyDuePence, f.payablePence);
+  const now = new Date().toISOString();
+  const where = "user_id = ? AND property_id = ? AND jurisdiction_id = ? AND period_key = ?";
+  const keys = [userId, f.propertyId, f.jurisdictionId, f.periodKey];
+  if (action === "filed") db.prepare(`UPDATE filings SET filed_at = ?, reference = ? WHERE ${where}`).run(now, reference ?? null, ...keys);
+  if (action === "unfiled") db.prepare(`UPDATE filings SET filed_at = NULL, paid_at = NULL WHERE ${where}`).run(...keys);
+  if (action === "paid") db.prepare(`UPDATE filings SET paid_at = ?, filed_at = COALESCE(filed_at, ?) WHERE ${where}`).run(now, now, ...keys);
+  if (action === "unpaid") db.prepare(`UPDATE filings SET paid_at = NULL WHERE ${where}`).run(...keys);
+}
+
+/* ---------- leads ---------- */
+
+export function addLead(email: string, area: string | null, source = "landing"): "added" | "exists" {
+  const res = getDb()
+    .prepare("INSERT INTO leads (id, email, area, source) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO NOTHING")
+    .run(newId(), email.trim().toLowerCase(), area, source);
+  return res.changes > 0 ? "added" : "exists";
+}

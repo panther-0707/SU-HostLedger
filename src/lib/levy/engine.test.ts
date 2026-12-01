@@ -109,7 +109,9 @@ describe("Edinburgh (5%, first 5 nights, 2% retention)", () => {
     );
     expect(r.leviableNights).toBe(2); // 24th and 25th
     expect(r.levyPence).toBe(1000);
-    expect(returnDateFor({ checkIn: "2026-07-22" }, getJurisdiction("edinburgh"))).toBe("2026-07-24");
+    expect(returnDateFor({ checkIn: "2026-07-22", checkOut: "2026-07-26" }, getJurisdiction("edinburgh"))).toBe("2026-07-24");
+    // A stay that ended before the start keeps its own date.
+    expect(returnDateFor({ checkIn: "2026-07-01", checkOut: "2026-07-05" }, getJurisdiction("edinburgh"))).toBe("2026-07-01");
   });
 
   it("isn't liable when every night is before the start", () => {

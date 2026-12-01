@@ -106,6 +106,16 @@ describe("buildReturn", () => {
     expect(r.levyDuePence).toBe(500);
   });
 
+  it("leaves out stays that ended before the levy started", () => {
+    const r = buildReturn(ctx, period, [
+      b({ checkIn: "2025-08-01", checkOut: "2025-08-04" }),
+      b({ checkIn: "2026-07-20", checkOut: "2026-07-24" }), // checks out on the start date
+      b({ checkIn: "2026-08-01", checkOut: "2026-08-03" }),
+    ]);
+    expect(r.lines).toHaveLength(1);
+    expect(r.months.find((m) => m.month === "2026-07")?.bookings).toBe(0);
+  });
+
   it("warns when the council hasn't published a retention rate", () => {
     const aberdeen = getJurisdiction("aberdeen");
     const r = buildReturn({ ...ctx, jurisdictionId: "aberdeen" }, periodFor(aberdeen, "2027-04-10"), [

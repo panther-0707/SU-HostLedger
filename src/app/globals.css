@@ -1,26 +1,149 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * HostLedger design tokens.
+ * A ledger for UK hosts: cool paper, slate ink, thistle purple for action,
+ * moss for "filed", amber for "due soon", postbox red for "overdue".
+ */
+@theme {
+  --color-paper: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-ink: #1f2a44;
+  --color-ink-soft: #3a4560;
+  --color-muted: #5d667a;
+  --color-line: #dde2ea;
+  --color-line-strong: #c3cad6;
+
+  --color-thistle: #6b4e9b;
+  --color-thistle-dark: #523a7a;
+  --color-thistle-tint: #f0ebf7;
+
+  --color-moss: #2f6e4a;
+  --color-moss-tint: #e4f1e8;
+  --color-amber: #9a5f0c;
+  --color-amber-tint: #fcf0dc;
+  --color-postbox: #b3261e;
+  --color-postbox-tint: #fbe8e6;
+  --color-loch: #285e86;
+  --color-loch-tint: #e5eef6;
+
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Public Sans Variable", ui-sans-serif, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+/* Numbers line up in columns, like a ledger. */
+.tabular,
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--color-thistle);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* The ledger table: ruled lines, no zebra stripes, right-aligned money. */
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.ledger th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1.5px solid var(--color-ink);
+  white-space: nowrap;
+}
+.ledger td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+.ledger tr:last-child td {
+  border-bottom: none;
+}
+.ledger .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.ledger tfoot td {
+  border-top: 1.5px solid var(--color-ink);
+  border-bottom: 3px double var(--color-ink);
+  font-weight: 650;
+}
+
+/* The "filed" stamp used on returns. */
+.stamp {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-moss);
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  padding: 0.1rem 0.55rem;
+  transform: rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp-in {
+    animation: stamp-in 380ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  @keyframes stamp-in {
+    from {
+      opacity: 0;
+      transform: rotate(-4deg) scale(1.6);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-4deg) scale(1);
+    }
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-full {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
 }

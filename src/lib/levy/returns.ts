@@ -28,6 +28,8 @@ export interface MonthBreakdown {
   beyondCapRevenuePence: Pence;
   levyPence: Pence;
   occupiedNights: number;
+  /** Persons x leviable nights (per-person schemes). */
+  personNights: number;
   bookings: number;
 }
 
@@ -78,6 +80,7 @@ export function buildReturn(
         beyondCapRevenuePence: 0,
         levyPence: 0,
         occupiedNights: 0,
+        personNights: 0,
         bookings: 0,
       };
       months.set(key, m);
@@ -114,6 +117,7 @@ export function buildReturn(
     }
     m.beyondCapRevenuePence += result.beyondCapPence;
     m.levyPence += result.levyPence;
+    m.personNights += result.personNights;
   }
 
   lines.sort((a, b) => a.returnDate.localeCompare(b.returnDate));
