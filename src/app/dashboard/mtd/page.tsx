@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
-import { EmptyState, LinkButton } from "@/components/ui";
 import { formatDate, todayUK, minDate } from "@/lib/dates";
 import { listExpenses, listProperties } from "@/lib/data/repo";
 import { formatGBP } from "@/lib/money";
