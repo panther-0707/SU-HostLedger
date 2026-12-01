@@ -3,7 +3,7 @@ import Link from "next/link";
 import { calculateLevy } from "@/lib/levy/engine";
 import { describeRate, getJurisdiction, NATION_LABELS } from "@/lib/levy/jurisdictions";
 import { REGULATION_UPDATES } from "@/lib/compliance/updates";
-import { formatDate } from "@/lib/dates";
+import { formatDate, todayUK } from "@/lib/dates";
 import { formatGBP } from "@/lib/money";
 import { LinkButton } from "@/components/ui";
 import { WaitlistForm } from "./waitlist-form";
@@ -47,7 +47,16 @@ const FAQ = [
   },
 ];
 
+/** Refresh the page hourly so "Live" / "Starts" labels stay right without a redeploy. */
+export const revalidate = 3600;
+
+const LEVY_STATUS_IDS = ["edinburgh", "glasgow", "cardiff", "aberdeen", "stirling", "west_dunbartonshire"] as const;
+
 export default function LandingPage() {
+  const today = todayUK();
+  const levyStatus = LEVY_STATUS_IDS.map((id) => getJurisdiction(id))
+    .filter((j) => j.liveFrom)
+    .sort((a, b) => a.liveFrom!.localeCompare(b.liveFrom!));
   const results = PLACES.map((id) => {
     const j = getJurisdiction(id);
     const r = calculateLevy(EXAMPLE, {
@@ -177,6 +186,20 @@ export default function LandingPage() {
               Levies where they exist, and the registers and licences everywhere else. Plus your income and expenses grouped into tax quarters, worked out from
               the same bookings.
             </p>
+            <ul className="mt-6 max-w-sm divide-y divide-white/15 border-y border-white/15 text-sm">
+              {levyStatus.map((j) => {
+                const live = j.liveFrom! <= today;
+                return (
+                  <li key={j.id} className="flex items-baseline justify-between gap-4 py-2">
+                    <span className="font-semibold">{j.name}</span>
+                    <span className={live ? "font-semibold text-white" : "text-white/70"}>
+                      {live ? "Levy live now" : `Levy starts ${formatDate(j.liveFrom!, "long")}`}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-3 text-xs text-white/60">Elsewhere in Scotland, Wales and England there is no levy yet, so you get the registers and reminders until one is announced.</p>
           </div>
           <dl className="grid gap-6 sm:grid-cols-2">
             <div>
