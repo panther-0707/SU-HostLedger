@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { site } from "@/lib/site";
 
 export const LEGAL_UPDATED = "1 December 2026";
@@ -14,7 +15,9 @@ export function ContactLine() {
       {site.contactEmail}
     </a>
   ) : (
-    <>the email address we send your account emails from</>
+    <Link href="/contact" className="font-semibold text-thistle underline">
+      our contact form
+    </Link>
   );
 }
 

@@ -4,6 +4,7 @@ export interface Email {
   to: string;
   subject: string;
   text: string;
+  replyTo?: string;
 }
 
 export type SendResult = { ok: true; via: "smtp" | "resend" | "outbox" } | { ok: false; error: string };
@@ -24,14 +25,14 @@ export async function sendEmail(email: Email): Promise<SendResult> {
     if (process.env.SMTP_URL) {
       const nodemailer = await import("nodemailer");
       const transport = nodemailer.createTransport(process.env.SMTP_URL);
-      await transport.sendMail({ from: fromAddress(), to: email.to, subject: email.subject, text: email.text });
+      await transport.sendMail({ from: fromAddress(), to: email.to, subject: email.subject, text: email.text, replyTo: email.replyTo });
       return { ok: true, via: "smtp" };
     }
     if (process.env.RESEND_API_KEY) {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: fromAddress(), to: [email.to], subject: email.subject, text: email.text }),
+        body: JSON.stringify({ from: fromAddress(), to: [email.to], subject: email.subject, text: email.text, reply_to: email.replyTo }),
       });
       if (!res.ok) return { ok: false, error: `Resend returned ${res.status}: ${(await res.text()).slice(0, 200)}` };
       return { ok: true, via: "resend" };

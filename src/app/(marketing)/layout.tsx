@@ -44,6 +44,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <Link href="/login" className="text-ink-soft hover:text-ink">
               Sign in
             </Link>
+            <Link href="/contact" className="text-ink-soft hover:text-ink">
+              Contact
+            </Link>
             <Link href="/privacy" className="text-ink-soft hover:text-ink">
               Privacy
             </Link>

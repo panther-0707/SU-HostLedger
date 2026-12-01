@@ -680,3 +680,28 @@ export function addLead(email: string, area: string | null, source = "landing"):
     .run(newId(), email.trim().toLowerCase(), area, source);
   return res.changes > 0 ? "added" : "exists";
 }
+
+/* ---------- contact form ---------- */
+
+const CONTACT_PER_EMAIL_PER_HOUR = 3;
+const CONTACT_TOTAL_PER_HOUR = 30;
+
+/** Saves a message from the public contact form unless it's being spammed. */
+export function addContactMessage(
+  input: { name: string; email: string; message: string },
+  now = new Date(),
+): "saved" | "limited" {
+  const db = getDb();
+  const since = new Date(now.getTime() - 3_600_000).toISOString();
+  const mine = db.prepare("SELECT COUNT(*) AS n FROM contact_messages WHERE email = ? AND created_at > ?").get(input.email.toLowerCase(), since) as { n: number };
+  const all = db.prepare("SELECT COUNT(*) AS n FROM contact_messages WHERE created_at > ?").get(since) as { n: number };
+  if (mine.n >= CONTACT_PER_EMAIL_PER_HOUR || all.n >= CONTACT_TOTAL_PER_HOUR) return "limited";
+  db.prepare("INSERT INTO contact_messages (id, name, email, message, created_at) VALUES (?, ?, ?, ?, ?)").run(
+    newId(),
+    input.name,
+    input.email.toLowerCase(),
+    input.message,
+    now.toISOString(),
+  );
+  return "saved";
+}

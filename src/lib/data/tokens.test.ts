@@ -52,3 +52,15 @@ describe("emailed tokens", () => {
     expect(findUserById(userId)!.emailVerifiedAt).toBe(first);
   });
 });
+
+import { addContactMessage } from "./repo";
+describe("contact form limits", () => {
+  it("allows 3 an hour per email, then pauses", () => {
+    const now = new Date("2026-12-01T10:00:00Z");
+    const m = { name: "N", email: "Spam@x.co", message: "hello there friend" };
+    expect([1, 2, 3].map(() => addContactMessage(m, now))).toEqual(["saved", "saved", "saved"]);
+    expect(addContactMessage({ ...m, email: "spam@X.co" }, now)).toBe("limited");
+    expect(addContactMessage({ ...m, email: "other@x.co" }, now)).toBe("saved");
+    expect(addContactMessage(m, new Date("2026-12-01T11:30:00Z"))).toBe("saved");
+  });
+});

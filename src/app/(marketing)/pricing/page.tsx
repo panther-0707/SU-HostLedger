@@ -86,7 +86,7 @@ export default function PricingPage() {
             Managing returns for lots of hosts? Volume pricing starts from £5 per property a month, with every client in one place.
           </p>
         </div>
-        <LinkButton href={site.contactEmail ? `mailto:${site.contactEmail}?subject=HostLedger%20for%20agents` : "/signup"} variant="secondary">
+        <LinkButton href={site.contactEmail ? `mailto:${site.contactEmail}?subject=HostLedger%20for%20agents` : "/contact"} variant="secondary">
           Email us
         </LinkButton>
       </section>
