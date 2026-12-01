@@ -17,9 +17,9 @@ const PLANS = [
   },
   {
     name: "Host",
-    price: "£9",
+    price: "£7",
     per: "per property a month",
-    blurb: "Everything you need to stay on top of levies, registers and licences. £6 each from your sixth property.",
+    blurb: "Everything you need to stay on top of levies, registers and licences.",
     features: [
       "Unlimited bookings",
       "Airbnb, Booking.com and email import",

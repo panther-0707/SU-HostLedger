@@ -1,4 +1,4 @@
-import { FULL_PRICE_UP_TO, PLANS as APP_PLANS } from "./plans";
+import { PLANS as APP_PLANS } from "./plans";
 import { encodeForm } from "./stripe";
 
 type Fetch = typeof fetch;
@@ -7,13 +7,12 @@ interface Plan {
   key: "host";
   name: string;
   pence: number;
-  extraPence: number;
   lookupKey: string;
 }
 
 // Lookup keys change whenever the pricing structure does, because Stripe prices can't be edited.
 const PLANS: Plan[] = [
-  { key: "host", name: "HostLedger Host", pence: APP_PLANS.host.pricePence, extraPence: APP_PLANS.host.extraPricePence, lookupKey: "hostledger_host_tiered" },
+  { key: "host", name: "HostLedger Host", pence: APP_PLANS.host.pricePence, lookupKey: "hostledger_host_flat_700" },
 ];
 
 const EVENTS = [
@@ -63,18 +62,13 @@ export async function setupStripe(secretKey: string, appUrl: string, doFetch: Fe
       const price = await api<{ id: string }>("POST", "/prices", {
         product: product.id,
         currency: "gbp",
-        billing_scheme: "tiered",
-        tiers_mode: "graduated",
-        tiers: [
-          { up_to: FULL_PRICE_UP_TO, unit_amount: p.pence },
-          { up_to: "inf", unit_amount: p.extraPence },
-        ],
+        unit_amount: p.pence,
         recurring: { interval: "month" },
         lookup_key: p.lookupKey,
         tax_behavior: "exclusive",
       });
       id = price.id;
-      out.created.push(`${p.name} price (£${p.pence / 100} each for the first ${FULL_PRICE_UP_TO} properties, £${p.extraPence / 100} after)`);
+      out.created.push(`${p.name} price (£${p.pence / 100} per property a month)`);
     }
     out.env.STRIPE_PRICE_HOST = id;
   }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { accessFor } from "@/lib/billing/access";
-import { FULL_PRICE_UP_TO, PLANS, SELLABLE_PLANS, monthlyPence } from "@/lib/billing/plans";
+import { PLANS, SELLABLE_PLANS, monthlyPence } from "@/lib/billing/plans";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { listProperties } from "@/lib/data/repo";
 import { formatDate, todayUK } from "@/lib/dates";
@@ -76,7 +76,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 </div>
                 <p className="mt-3 flex-1 text-ink-soft">{PLANS[id].blurb}</p>
                 <p className="mt-3 text-sm text-muted">
-                  For your {count} propert{count === 1 ? "y" : "ies"}: {formatGBP(monthlyPence(id, count))} a month. From the {FULL_PRICE_UP_TO + 1}th property, {formatGBP(PLANS[id].extraPricePence)} each.
+                  For your {count} propert{count === 1 ? "y" : "ies"}: {formatGBP(monthlyPence(id, count))} a month.
                 </p>
                 <div className="mt-5">{enabled ? <CheckoutButton plan={id} label={`Choose ${PLANS[id].name}`} primary={id === "host"} /> : null}</div>
               </Panel>

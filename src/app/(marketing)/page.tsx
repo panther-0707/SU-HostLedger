@@ -211,9 +211,9 @@ export default function LandingPage() {
       <section className="mx-auto max-w-6xl px-5 py-16">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b-2 border-ink pb-6">
           <div>
-            <h2 className="text-3xl font-bold">£9 per property a month</h2>
+            <h2 className="text-3xl font-bold">£7 per property a month</h2>
             <p className="mt-2 max-w-xl text-ink-soft">
-              That&apos;s £108 a year for each let, and it gets cheaper from your sixth property. Free
+              That&apos;s £84 a year for each let, with the same price however many you have. Free
               for 30 days, and the calculator is always free.
             </p>
           </div>
