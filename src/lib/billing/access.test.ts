@@ -14,14 +14,14 @@ describe("accessFor", () => {
     expect(accessFor(base, "2026-12-31")).toMatchObject({ state: "trial", canWrite: true, trialDaysLeft: 0 });
   });
 
-  it("goes read-only the day after, but never loses MTD data access incorrectly", () => {
+  it("goes read-only the day after, but can still see its tax figures", () => {
     const a = accessFor(base, "2027-01-01");
-    expect(a).toMatchObject({ state: "expired", canWrite: false, canUseMtd: false });
+    expect(a).toMatchObject({ state: "expired", canWrite: false, canUseMtd: true });
   });
 
-  it("a Host subscription can write but has no MTD", () => {
+  it("a Host subscription can write and includes the tax figures", () => {
     const a = accessFor({ ...base, subscriptionStatus: "active", subscriptionPlan: "host" }, "2027-03-01");
-    expect(a).toMatchObject({ state: "active", canWrite: true, canUseMtd: false, plan: "host" });
+    expect(a).toMatchObject({ state: "active", canWrite: true, canUseMtd: true, plan: "host" });
   });
 
   it("Host + MTD includes MTD", () => {

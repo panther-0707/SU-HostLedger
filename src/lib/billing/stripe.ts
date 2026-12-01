@@ -4,7 +4,7 @@ import { PLANS, type PlanId } from "./plans";
 const API = "https://api.stripe.com/v1";
 
 export function billingEnabled(): boolean {
-  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_HOST && process.env.STRIPE_PRICE_HOST_MTD);
+  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_HOST);
 }
 
 export function priceIdFor(plan: PlanId): string {

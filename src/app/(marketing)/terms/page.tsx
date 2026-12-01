@@ -18,7 +18,7 @@ export default function TermsPage() {
 
       <h2>What HostLedger does, and what it doesn&apos;t</h2>
       <p>
-        HostLedger helps short-term let hosts keep records and prepare visitor levy returns, deadline reminders and Making Tax Digital figures.
+        HostLedger helps short-term let hosts keep records and prepare visitor levy returns, deadline reminders and income and expense figures.
         <strong> It does not submit anything to a council or HMRC for you.</strong> You are responsible for checking the figures and for filing and paying on time.
       </p>
       <p>
@@ -41,7 +41,7 @@ export default function TermsPage() {
           After that, adding new properties, bookings, imports and expenses needs a paid plan. You can always view, download and file what you already have.
         </li>
         <li>
-          Plans are charged per property each month: Host £9 and Host + MTD £14 for each of your first five properties, then £6 and £10 for each property after that, plus VAT if it applies. Adding or removing a property changes the next charge
+          Plans are charged per property each month: £9 for each of your first five properties, then £6 for each property after that, plus VAT if it applies. Adding or removing a property changes the next charge
           and may be pro-rated.
         </li>
         <li>Subscriptions renew monthly until cancelled. Payments are taken by Stripe.</li>

@@ -158,7 +158,7 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='Use it').click(); pg.get_by_role('button', name='Add property').click()
     expect(pg.get_by_text('free trial has ended', exact=False).first).to_be_visible()
     pg.goto(BASE+'/dashboard/billing', wait_until='networkidle'); expect(pg.get_by_text('Trial ended', exact=True)).to_be_visible()
-    pg.goto(BASE+'/dashboard/mtd', wait_until='networkidle'); expect(pg.get_by_text('part of Host + MTD')).to_be_visible()
+    pg.goto(BASE+'/dashboard/mtd', wait_until='networkidle'); expect(pg.get_by_role('heading', name='Making Tax Digital').first).to_be_visible()
     pg.goto(BASE+'/dashboard/bookings', wait_until='networkidle'); expect(pg.get_by_text('Good ', exact=False).first.or_(pg.get_by_role('heading', name='Bookings'))).to_be_visible()
     pg.goto(BASE+'/dashboard/returns', wait_until='networkidle'); expect(pg.get_by_role('heading', name='Levy returns')).to_be_visible(); log('trial lock: read-only, still viewable')
     b.close()

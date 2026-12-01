@@ -14,7 +14,7 @@ export const PLANS: Record<
     pricePence: 900,
     extraPricePence: 600,
     priceEnv: "STRIPE_PRICE_HOST",
-    blurb: "Levy returns, registers, licences and deadline reminders.",
+    blurb: "Levy returns, registers, licences, deadline reminders and quarterly income and expense figures.",
   },
   host_mtd: {
     name: "Host + MTD",
@@ -24,6 +24,9 @@ export const PLANS: Record<
     blurb: "Everything in Host, plus Making Tax Digital quarterly figures.",
   },
 };
+
+/** Plans offered at checkout. host_mtd stays defined only so anyone already on it keeps working. */
+export const SELLABLE_PLANS: PlanId[] = ["host"];
 
 export function isPlanId(v: unknown): v is PlanId {
   return v === "host" || v === "host_mtd";

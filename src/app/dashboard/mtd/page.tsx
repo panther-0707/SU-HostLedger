@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
-import { accessFor } from "@/lib/billing/access";
 import { EmptyState, LinkButton } from "@/components/ui";
 import { formatDate, todayUK, minDate } from "@/lib/dates";
 import { listExpenses, listProperties } from "@/lib/data/repo";
@@ -17,18 +16,6 @@ export const metadata: Metadata = { title: "Making Tax Digital" };
 export default async function MtdPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const user = await requireUser();
   const today = todayUK();
-  if (!accessFor(user, today).canUseMtd) {
-    return (
-      <>
-        <PageHeader title="Making Tax Digital" />
-        <EmptyState
-          title="Making Tax Digital is part of Host + MTD"
-          body="Your Host plan covers levies, registers and licences. Switch to Host + MTD for quarterly income and expense figures in the layout HMRC asks for."
-          action={<LinkButton href="/dashboard/billing">See plans</LinkButton>}
-        />
-      </>
-    );
-  }
   const current = taxYearOf(today);
   const { year: yearParam } = await searchParams;
   const year = Number(yearParam) >= 2020 && Number(yearParam) <= current + 1 ? Number(yearParam) : current;
@@ -44,7 +31,7 @@ export default async function MtdPage({ searchParams }: { searchParams: Promise<
     <>
       <PageHeader
         title="Making Tax Digital"
-        description="Your property income and expenses, grouped into the quarters HMRC asks for. Use these figures in your MTD-compatible software."
+        description="Your property income and expenses, grouped into the quarters HMRC asks for. HostLedger doesn't send anything to HMRC, so copy these figures into your MTD-compatible software or give them to your accountant."
       />
 
       <Panel className={cx("mb-8 p-6", o.status.mandatedFrom ? "border-thistle" : "")}>

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { listProperties } from "@/lib/data/repo";
-import { isPlanId } from "@/lib/billing/plans";
+import { SELLABLE_PLANS, isPlanId } from "@/lib/billing/plans";
 import { billingEnabled, createCheckoutSession, createPortalSession, StripeError } from "@/lib/billing/stripe";
 import { appUrl } from "@/lib/site";
 
@@ -18,7 +18,7 @@ function base(): string {
 export async function startCheckout(_prev: BillingState, formData: FormData): Promise<BillingState> {
   const user = await requireUser();
   const plan = formData.get("plan");
-  if (!isPlanId(plan)) return { error: "Pick a plan." };
+  if (!isPlanId(plan) || !SELLABLE_PLANS.includes(plan)) return { error: "Pick a plan." };
   if (!billingEnabled()) return { error: "Payments aren't switched on yet." };
   let url: string;
   try {

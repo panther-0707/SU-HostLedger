@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { accessFor } from "@/lib/billing/access";
-import { FULL_PRICE_UP_TO, PLANS, monthlyPence, type PlanId } from "@/lib/billing/plans";
+import { FULL_PRICE_UP_TO, PLANS, SELLABLE_PLANS, monthlyPence } from "@/lib/billing/plans";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { listProperties } from "@/lib/data/repo";
 import { formatDate, todayUK } from "@/lib/dates";
@@ -66,8 +66,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </Panel>
 
         {!paying && (
-          <div className="grid gap-5 sm:grid-cols-2">
-            {(Object.keys(PLANS) as PlanId[]).map((id) => (
+          <div className="grid gap-5">
+            {SELLABLE_PLANS.map((id) => (
               <Panel key={id} className="flex flex-col p-6">
                 <h2 className="text-xl font-bold">{PLANS[id].name}</h2>
                 <div className="mt-3 flex items-baseline gap-2">

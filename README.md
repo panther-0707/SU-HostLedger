@@ -169,7 +169,7 @@ Everything below is configured with environment variables. On the Tardis server 
 | `APP_URL` | Public address, used in emailed links and Stripe redirects |
 | `CONTACT_EMAIL`, `LEGAL_ENTITY` | Shown on the privacy policy and terms |
 | `SMTP_URL` or `RESEND_API_KEY`, `EMAIL_FROM` | Sends verification, reset and reminder emails. With neither, emails are saved to the `email_outbox` table |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_HOST`, `STRIPE_PRICE_HOST_MTD` | Turns on payments |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_HOST` | Turns on payments |
 
 **Stripe in one command.** Get your secret key from the Stripe dashboard (Developers → API keys; use the test key first), then on the server run `./deploy/run.sh stripe:setup`. It creates the two prices and the webhook, and prints the lines to paste into `~/hostledger.env`.
 

@@ -27,17 +27,10 @@ const PLANS = [
       "CSV and PDF copies, kept for 5 years",
       "Register and licence reminders",
       "Deadlines in your own calendar",
+      "Income and expenses by tax quarter, as CSV (HostLedger doesn't file with HMRC)",
     ],
     cta: { label: "Start 30-day free trial", href: "/signup" },
     featured: true,
-  },
-  {
-    name: "Host + MTD",
-    price: "£14",
-    per: "per property a month",
-    blurb: "Adds Making Tax Digital, for hosts whose income has reached the thresholds. £10 each from your sixth property.",
-    features: ["Everything in Host", "Income and expenses by HMRC quarter", "Check when MTD applies to you", "Quarterly figures as CSV"],
-    cta: { label: "Start 30-day free trial", href: "/signup" },
   },
 ];
 
@@ -49,7 +42,7 @@ export default function PricingPage() {
         Pay per property, so one flat costs one flat&apos;s worth. Every plan starts with 30 days free and no card.
       </p>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+      <div className="mt-10 grid gap-6 lg:max-w-3xl lg:grid-cols-2">
         {PLANS.map((p) => (
           <section
             key={p.name}

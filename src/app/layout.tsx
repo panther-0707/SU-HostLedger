@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s · HostLedger",
   },
   description:
-    "Bring in your Airbnb and Booking.com bookings and HostLedger works out the visitor levy, prepares your quarterly returns, and reminds you about registers, licences and Making Tax Digital.",
+    "Bring in your Airbnb and Booking.com bookings and HostLedger works out the visitor levy, prepares your quarterly returns, and reminds you about registers and licences.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

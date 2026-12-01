@@ -69,7 +69,7 @@ export default function LandingPage() {
           <h1 className="text-[2.6rem] font-bold leading-[1.05] sm:text-[3.4rem]">The visitor levy, worked out for every booking.</h1>
           <p className="mt-6 max-w-xl text-lg text-ink-soft">
             Edinburgh, Glasgow, Aberdeen and Cardiff each charge it differently, and more councils are joining. HostLedger reads your Airbnb
-            and Booking.com bookings, prepares each quarterly return, and reminds you before every register, licence and Making Tax Digital
+            and Booking.com bookings, prepares each quarterly return, and reminds you before every register and licence
             deadline.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -174,7 +174,7 @@ export default function LandingPage() {
           <div>
             <h2 className="text-3xl font-bold">Covers the whole UK</h2>
             <p className="mt-3 text-white/75">
-              Levies where they exist, and the registers and licences everywhere else. Plus your Making Tax Digital quarters, worked out from
+              Levies where they exist, and the registers and licences everywhere else. Plus your income and expenses grouped into tax quarters, worked out from
               the same bookings.
             </p>
           </div>
@@ -200,7 +200,7 @@ export default function LandingPage() {
             <div>
               <dt className="font-display text-lg font-bold">Everywhere</dt>
               <dd className="mt-1 text-sm text-white/75">
-                Making Tax Digital: income and expenses by HMRC quarter, and a check on when it applies to you.
+                Tax figures: income and expenses by HMRC quarter, and a check on when Making Tax Digital applies to you.
               </dd>
             </div>
           </dl>
@@ -213,7 +213,7 @@ export default function LandingPage() {
           <div>
             <h2 className="text-3xl font-bold">£9 per property a month</h2>
             <p className="mt-2 max-w-xl text-ink-soft">
-              That&apos;s £108 a year for each let, and it gets cheaper from your sixth property. £14 a month with Making Tax Digital. Free
+              That&apos;s £108 a year for each let, and it gets cheaper from your sixth property. Free
               for 30 days, and the calculator is always free.
             </p>
           </div>

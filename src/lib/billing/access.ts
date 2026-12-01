@@ -14,6 +14,7 @@ export interface Access {
   state: AccessState;
   /** Can add properties, bookings, imports and expenses. Viewing, exports and filing are never blocked. */
   canWrite: boolean;
+  /** The tax-quarter figures page. Included in every plan and never locked. */
   canUseMtd: boolean;
   plan: PlanId | null;
   trialEndsOn: ISODate;
@@ -34,16 +35,16 @@ export function accessFor(user: BillingUser, today: ISODate): Access {
   const status = user.subscriptionStatus;
 
   if (status && PAYING.has(status)) {
-    return { state: "active", canWrite: true, canUseMtd: plan === "host_mtd", plan, trialEndsOn: trialEnd, trialDaysLeft };
+    return { state: "active", canWrite: true, canUseMtd: true, plan, trialEndsOn: trialEnd, trialDaysLeft };
   }
   // Card failed: keep working while Stripe retries, so a bank hiccup doesn't lock someone out of a deadline.
   if (status === "past_due" || status === "unpaid") {
-    return { state: "past_due", canWrite: true, canUseMtd: plan === "host_mtd", plan, trialEndsOn: trialEnd, trialDaysLeft };
+    return { state: "past_due", canWrite: true, canUseMtd: true, plan, trialEndsOn: trialEnd, trialDaysLeft };
   }
   if (today <= trialEnd) {
     return { state: "trial", canWrite: true, canUseMtd: true, plan: null, trialEndsOn: trialEnd, trialDaysLeft };
   }
-  return { state: "expired", canWrite: false, canUseMtd: false, plan: null, trialEndsOn: trialEnd, trialDaysLeft: 0 };
+  return { state: "expired", canWrite: false, canUseMtd: true, plan: null, trialEndsOn: trialEnd, trialDaysLeft: 0 };
 }
 
 export const READ_ONLY_MESSAGE =

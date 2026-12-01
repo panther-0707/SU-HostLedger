@@ -4,7 +4,7 @@ import { encodeForm } from "./stripe";
 type Fetch = typeof fetch;
 
 interface Plan {
-  key: "host" | "host_mtd";
+  key: "host";
   name: string;
   pence: number;
   extraPence: number;
@@ -14,7 +14,6 @@ interface Plan {
 // Lookup keys change whenever the pricing structure does, because Stripe prices can't be edited.
 const PLANS: Plan[] = [
   { key: "host", name: "HostLedger Host", pence: APP_PLANS.host.pricePence, extraPence: APP_PLANS.host.extraPricePence, lookupKey: "hostledger_host_tiered" },
-  { key: "host_mtd", name: "HostLedger Host + MTD", pence: APP_PLANS.host_mtd.pricePence, extraPence: APP_PLANS.host_mtd.extraPricePence, lookupKey: "hostledger_host_mtd_tiered" },
 ];
 
 const EVENTS = [
@@ -77,7 +76,7 @@ export async function setupStripe(secretKey: string, appUrl: string, doFetch: Fe
       id = price.id;
       out.created.push(`${p.name} price (£${p.pence / 100} each for the first ${FULL_PRICE_UP_TO} properties, £${p.extraPence / 100} after)`);
     }
-    out.env[p.key === "host" ? "STRIPE_PRICE_HOST" : "STRIPE_PRICE_HOST_MTD"] = id;
+    out.env.STRIPE_PRICE_HOST = id;
   }
 
   const url = `${appUrl.replace(/\/+$/, "")}/api/stripe/webhook`;
