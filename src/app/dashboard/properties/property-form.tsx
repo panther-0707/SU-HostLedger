@@ -56,7 +56,7 @@ export function PropertyForm({ property }: { property?: Property }) {
                 <button type="button" className="font-semibold text-thistle underline" onClick={() => setJurisdictionId(suggestion)}>
                   Use it
                 </button>{" "}
-                (check with your council if you're near a boundary)
+                (check with your council if you&apos;re near a boundary)
               </>
             ) : (
               j?.summary

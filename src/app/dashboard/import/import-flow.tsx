@@ -168,7 +168,11 @@ export function ImportFlow({
           accept=".csv,text/csv"
           className="sr-only"
           disabled={!propertyMode}
-          onChange={(e) => onFile(e.target.files?.[0])}
+          onChange={(e) => {
+            onFile(e.target.files?.[0]);
+            // Let the same file be chosen again (e.g. to re-import after fixing it).
+            e.target.value = "";
+          }}
         />
       </label>
 

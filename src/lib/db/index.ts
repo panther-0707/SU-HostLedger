@@ -7,8 +7,9 @@ import { MIGRATIONS } from "./migrations";
 export type DB = Database.Database;
 
 function resolvePath(): string {
-  const p = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "hostledger.db");
-  return p === ":memory:" ? p : path.resolve(p);
+  // The database lives outside the bundle, so tell Turbopack not to trace this path.
+  const p = process.env.DATABASE_PATH || path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "hostledger.db");
+  return p === ":memory:" ? p : path.resolve(/*turbopackIgnore: true*/ p);
 }
 
 export function migrate(db: DB): void {
@@ -30,7 +31,7 @@ export function migrate(db: DB): void {
 }
 
 export function openDatabase(file = resolvePath()): DB {
-  if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (file !== ":memory:") fs.mkdirSync(path.dirname(/*turbopackIgnore: true*/ file), { recursive: true });
   const db = new Database(file);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");

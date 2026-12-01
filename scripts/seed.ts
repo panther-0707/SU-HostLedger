@@ -8,7 +8,7 @@
 import bcrypt from "bcryptjs";
 import { addDays, todayUK, type ISODate } from "../src/lib/dates";
 import {
-  createExpense,
+  createExpense as createExpenseRaw,
   createProperty,
   createUser,
   deleteUser,
@@ -233,6 +233,10 @@ function generateBookings(propertyId: string, spec: PropSpec, today: ISODate): B
 }
 
 export function seedDemo(today = todayUK()): { userId: string; bookings: number } {
+  // Never create expenses dated after today.
+  const createExpense = (userId: string, e: Parameters<typeof createExpenseRaw>[1]) => {
+    if (e.date <= today) createExpenseRaw(userId, e);
+  };
   const existing = findUserByEmail(DEMO_EMAIL);
   if (existing) deleteUser(existing.id);
 

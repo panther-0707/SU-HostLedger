@@ -166,38 +166,72 @@ export default async function MtdPage({ searchParams }: { searchParams: Promise<
           <ExpenseForm properties={properties.map((p) => ({ id: p.id, name: p.name }))} defaultDate={minDate(today, end)} />
         </Panel>
         {expenses.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-            <table className="ledger">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Category</th>
-                  <th>What for</th>
-                  <th>Property</th>
-                  <th className="num">Amount</th>
-                  <th>
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {expenses.map((e) => (
-                  <tr key={e.id}>
-                    <td className="whitespace-nowrap">{formatDate(e.date)}</td>
-                    <td>{expenseCategoryLabel(e.category)}</td>
-                    <td>{e.description || <span className="text-muted">—</span>}</td>
-                    <td>{e.propertyId ? propName.get(e.propertyId) : <span className="text-muted">Shared</span>}</td>
-                    <td className="num">{formatGBP(e.amountPence)}</td>
-                    <td className="text-right">
-                      <DeleteExpense id={e.id} />
-                    </td>
-                  </tr>
+          <>
+            <div className="mb-6 flex flex-wrap gap-x-8 gap-y-3">
+              {Object.entries(
+                expenses.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.category]: (acc[e.category] ?? 0) + e.amountPence }), {}),
+              )
+                .sort((a, b) => b[1] - a[1])
+                .map(([cat, total]) => (
+                  <div key={cat} className="text-sm">
+                    <div className="text-muted">{expenseCategoryLabel(cat)}</div>
+                    <div className="font-semibold tabular">{formatGBP(total)}</div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
+            </div>
+            <ExpenseTable rows={expenses.slice(0, 25)} propName={propName} />
+            {expenses.length > 25 && (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-semibold text-thistle">Show {expenses.length - 25} older expenses</summary>
+                <div className="mt-3">
+                  <ExpenseTable rows={expenses.slice(25)} propName={propName} />
+                </div>
+              </details>
+            )}
+          </>
         )}
       </section>
     </>
+  );
+}
+
+function ExpenseTable({
+  rows,
+  propName,
+}: {
+  rows: { id: string; date: string; category: string; description: string; propertyId: string | null; amountPence: number }[];
+  propName: Map<string, string>;
+}) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <table className="ledger">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>What for</th>
+            <th>Property</th>
+            <th className="num">Amount</th>
+            <th>
+              <span className="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((e) => (
+            <tr key={e.id}>
+              <td className="whitespace-nowrap">{formatDate(e.date)}</td>
+              <td>{expenseCategoryLabel(e.category)}</td>
+              <td>{e.description || <span className="text-muted">—</span>}</td>
+              <td>{e.propertyId ? propName.get(e.propertyId) : <span className="text-muted">Shared</span>}</td>
+              <td className="num">{formatGBP(e.amountPence)}</td>
+              <td className="text-right">
+                <DeleteExpense id={e.id} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
