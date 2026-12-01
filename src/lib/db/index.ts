@@ -102,7 +102,11 @@ export function migrate(db: DB): void {
 export function openDatabase(file = resolvePath()): DB {
   if (file !== ":memory:") fs.mkdirSync(path.dirname(/*turbopackIgnore: true*/ file), { recursive: true });
   const db = wrap(new DatabaseSync(file));
-  if (file !== ":memory:") db.exec("PRAGMA journal_mode = WAL");
+  if (file !== ":memory:") {
+    // WAL is faster, but unsafe on network drives (NFS). Set DATABASE_JOURNAL=DELETE there.
+    const mode = process.env.DATABASE_JOURNAL === "DELETE" ? "DELETE" : "WAL";
+    db.exec(`PRAGMA journal_mode = ${mode}`);
+  }
   db.exec("PRAGMA foreign_keys = ON");
   db.exec("PRAGMA busy_timeout = 5000");
   migrate(db);

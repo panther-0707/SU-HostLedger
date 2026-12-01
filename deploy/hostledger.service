@@ -1,0 +1,17 @@
+# Copy to ~/.local/share/systemd/user/hostledger.service on the Tardis sandbox
+[Unit]
+Description=HostLedger
+After=network.target
+
+[Service]
+WorkingDirectory=%h/SU-HostLedger
+Environment=NODE_ENV=production
+Environment=PORT=4823
+Environment=DATABASE_PATH=%h/hostledger-data/hostledger.db
+Environment=DATABASE_JOURNAL=DELETE
+ExecStart=/usr/bin/env npm run start
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
