@@ -20,3 +20,11 @@ Tardis writes a database backup every night. To keep a copy somewhere else, the 
 4. Once in a while, restore the newest copy somewhere harmless and open it, because a backup you have never restored is only a hope.
 
 Backups contain hosts' personal data. Keep the homelab disk encrypted or set `AGE_RECIPIENT` and store the private key elsewhere, and never put backups in a shared folder.
+
+## Running on the homelab, with Tardis as the off-site copy
+
+The app and its database live on the homelab (behind a Cloudflare Tunnel). Each night the homelab backs up
+to `~/hostledger-backups`; `push-backups-offsite.sh` then encrypts those files with `age` and copies them to another
+machine such as Tardis. See the comments at the top of that script for the one-off key setup, and add it to cron
+after the 03:30 backup, for example:
+`30 4 * * * REMOTE=user@host AGE_RECIPIENT=age1... /home/panther/SU-HostLedger/deploy/push-backups-offsite.sh >> /home/panther/offsite.log 2>&1`
