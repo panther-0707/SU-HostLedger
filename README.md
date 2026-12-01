@@ -171,6 +171,8 @@ Everything below is configured with environment variables. On the Tardis server 
 | `SMTP_URL` or `RESEND_API_KEY`, `EMAIL_FROM` | Sends verification, reset and reminder emails. With neither, emails are saved to the `email_outbox` table |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_HOST`, `STRIPE_PRICE_HOST_MTD` | Turns on payments |
 
+**Stripe in one command.** Get your secret key from the Stripe dashboard (Developers → API keys; use the test key first), then on the server run `./deploy/run.sh stripe:setup`. It creates the two prices and the webhook, and prints the lines to paste into `~/hostledger.env`.
+
 **Billing.** New accounts get a 30-day trial. After it ends, adding properties, bookings, imports and expenses needs a
 subscription; viewing, downloading and filing never stops. Billing is per property: the Stripe quantity follows the number
 of properties automatically. In Stripe, create two recurring monthly prices (£9 and £19, GBP), a webhook endpoint at

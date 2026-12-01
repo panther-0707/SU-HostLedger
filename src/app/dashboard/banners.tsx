@@ -10,7 +10,7 @@ export function Banners({ user, access }: { user: User; access: Access }) {
   if (!user.emailVerifiedAt) {
     notices.push(
       <form key="verify" action={resendVerification} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span>Confirm your email so we can send deadline reminders and password resets. Check your inbox, and your junk folder if it isn't there.</span>
+        <span>Confirm your email so we can send deadline reminders and password resets. Check your inbox, and your junk folder if it isn&apos;t there.</span>
         <button type="submit" className="font-semibold underline underline-offset-2">
           Send it again
         </button>
