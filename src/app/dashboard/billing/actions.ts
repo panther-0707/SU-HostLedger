@@ -1,14 +1,17 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
-import { listProperties } from "@/lib/data/repo";
+import { listProperties, redeemPromoCode } from "@/lib/data/repo";
+import { formatDate, todayUK } from "@/lib/dates";
 import { SELLABLE_PLANS, isPlanId } from "@/lib/billing/plans";
 import { billingEnabled, createCheckoutSession, createPortalSession, StripeError } from "@/lib/billing/stripe";
 import { appUrl } from "@/lib/site";
 
 export interface BillingState {
   error?: string;
+  message?: string;
 }
 
 function base(): string {
@@ -49,4 +52,14 @@ export async function openPortal(): Promise<void> {
     redirect("/dashboard/billing?checkout=error");
   }
   redirect(url);
+}
+
+export async function redeemPromo(_prev: BillingState, formData: FormData): Promise<BillingState> {
+  const user = await requireUser();
+  const code = String(formData.get("promo") ?? "").trim().slice(0, 60);
+  if (!code) return { error: "Enter your promo code." };
+  const r = redeemPromoCode(user.id, code, todayUK());
+  if (!r.ok) return { error: r.error };
+  revalidatePath("/dashboard", "layout");
+  return { message: `Code applied. Everything is free until ${formatDate(r.trialEndsOn, "long")}.` };
 }

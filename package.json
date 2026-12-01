@@ -16,7 +16,8 @@
     "backup": "tsx scripts/backup.ts",
     "demo:remove": "tsx scripts/remove-demo.ts",
     "email:test": "tsx scripts/test-email.ts",
-    "stripe:setup": "tsx scripts/stripe-setup.ts"
+    "stripe:setup": "tsx scripts/stripe-setup.ts",
+    "promo": "tsx scripts/promo.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

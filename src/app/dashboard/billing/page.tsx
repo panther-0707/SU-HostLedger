@@ -8,6 +8,7 @@ import { formatDate, todayUK } from "@/lib/dates";
 import { formatGBP } from "@/lib/money";
 import { Badge, Button, FormMessage, PageHeader, Panel } from "@/components/ui";
 import { CheckoutButton } from "./checkout-form";
+import { PromoForm } from "./promo-form";
 import { openPortal } from "./actions";
 
 export const metadata: Metadata = { title: "Billing" };
@@ -64,6 +65,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             </form>
           )}
         </Panel>
+
+        {!paying && !user.promoCode && (
+          <Panel className="p-6">
+            <PromoForm />
+          </Panel>
+        )}
 
         {!paying && (
           <div className="grid gap-5">

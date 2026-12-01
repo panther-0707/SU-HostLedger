@@ -4,7 +4,7 @@
  */
 import { createHash, randomBytes } from "node:crypto";
 import { getDb, newId } from "@/lib/db";
-import type { ISODate } from "@/lib/dates";
+import { addDays, type ISODate } from "@/lib/dates";
 import type { Pence } from "@/lib/money";
 import type { AccommodationType, BookingStatus, PropertyContext } from "@/lib/levy/types";
 import type { Channel } from "@/lib/import/csv";
@@ -27,6 +27,9 @@ export interface User {
   subscriptionPlan: string | null;
   subscriptionQuantity: number | null;
   subscriptionPeriodEnd: string | null;
+  /** Set when a promo code extends the free trial. */
+  trialEndsOn: string | null;
+  promoCode: string | null;
 }
 
 interface UserRow {
@@ -45,6 +48,8 @@ interface UserRow {
   subscription_plan: string | null;
   subscription_quantity: number | null;
   subscription_period_end: string | null;
+  trial_ends_on: string | null;
+  promo_code: string | null;
 }
 
 const toUser = (r: UserRow): User => ({
@@ -62,6 +67,8 @@ const toUser = (r: UserRow): User => ({
   subscriptionPlan: r.subscription_plan,
   subscriptionQuantity: r.subscription_quantity,
   subscriptionPeriodEnd: r.subscription_period_end,
+  trialEndsOn: r.trial_ends_on,
+  promoCode: r.promo_code,
 });
 
 export function createUser(input: { email: string; name: string; passwordHash: string }): User {
@@ -105,6 +112,90 @@ export interface SubscriptionUpdate {
   plan: string | null;
   quantity: number | null;
   periodEnd: string | null;
+}
+
+/* ---------- promo codes ---------- */
+
+export interface PromoCode {
+  code: string;
+  trialDays: number;
+  maxUses: number | null;
+  uses: number;
+  expiresOn: string | null;
+  createdAt: string;
+}
+
+interface PromoRow {
+  code: string;
+  trial_days: number;
+  max_uses: number | null;
+  uses: number;
+  expires_on: string | null;
+  created_at: string;
+}
+
+const toPromo = (r: PromoRow): PromoCode => ({
+  code: r.code,
+  trialDays: r.trial_days,
+  maxUses: r.max_uses,
+  uses: r.uses,
+  expiresOn: r.expires_on,
+  createdAt: r.created_at,
+});
+
+/** Codes are matched without caring about case or spaces. */
+export function normalisePromo(raw: string): string {
+  return raw.replace(/\s+/g, "").toUpperCase();
+}
+
+export const PROMO_INVALID = "That code isn't valid, or it has run out.";
+
+export function createPromoCode(input: { code: string; trialDays: number; maxUses?: number | null; expiresOn?: string | null }): PromoCode {
+  const code = normalisePromo(input.code);
+  if (!/^[A-Z0-9_-]{3,40}$/.test(code)) throw new Error("Codes use 3 to 40 letters, numbers, dashes or underscores.");
+  if (!Number.isInteger(input.trialDays) || input.trialDays < 1 || input.trialDays > 730) throw new Error("Trial days must be a whole number from 1 to 730.");
+  getDb()
+    .prepare("INSERT INTO promo_codes (code, trial_days, max_uses, expires_on) VALUES (?, ?, ?, ?)")
+    .run(code, input.trialDays, input.maxUses ?? null, input.expiresOn ?? null);
+  return toPromo(getDb().prepare("SELECT * FROM promo_codes WHERE code = ?").get(code) as PromoRow);
+}
+
+export function listPromoCodes(): PromoCode[] {
+  return (getDb().prepare("SELECT * FROM promo_codes ORDER BY created_at, code").all() as unknown as PromoRow[]).map(toPromo);
+}
+
+/** Looks a code up without using it. The reason for a "no" is deliberately vague. */
+export function checkPromoCode(raw: string, today: ISODate): { ok: true; promo: PromoCode } | { ok: false; error: string } {
+  const r = getDb().prepare("SELECT * FROM promo_codes WHERE code = ?").get(normalisePromo(raw)) as PromoRow | undefined;
+  if (!r) return { ok: false, error: PROMO_INVALID };
+  const promo = toPromo(r);
+  if (promo.expiresOn && today > promo.expiresOn) return { ok: false, error: PROMO_INVALID };
+  if (promo.maxUses !== null && promo.uses >= promo.maxUses) return { ok: false, error: PROMO_INVALID };
+  return { ok: true, promo };
+}
+
+/** Gives the user `trialDays` of free use from today, once per account. */
+export function redeemPromoCode(
+  userId: string,
+  raw: string,
+  today: ISODate,
+): { ok: true; trialEndsOn: ISODate; days: number } | { ok: false; error: string } {
+  const user = findUserById(userId);
+  if (!user) return { ok: false, error: PROMO_INVALID };
+  if (user.promoCode) return { ok: false, error: "You've already used a promo code on this account." };
+  const checked = checkPromoCode(raw, today);
+  if (!checked.ok) return checked;
+  const { promo } = checked;
+  const end = addDays(today, promo.trialDays);
+  const done = getDb().transaction(() => {
+    const changed = getDb()
+      .prepare("UPDATE promo_codes SET uses = uses + 1 WHERE code = ? AND (max_uses IS NULL OR uses < max_uses)")
+      .run(promo.code).changes;
+    if (changed !== 1) return false;
+    getDb().prepare("UPDATE users SET trial_ends_on = ?, promo_code = ? WHERE id = ?").run(end, promo.code, userId);
+    return true;
+  })();
+  return done ? { ok: true, trialEndsOn: end, days: promo.trialDays } : { ok: false, error: PROMO_INVALID };
 }
 
 /** Records what Stripe says about a user's subscription. */

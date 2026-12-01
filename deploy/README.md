@@ -28,3 +28,14 @@ to `~/hostledger-backups`; `push-backups-offsite.sh` then encrypts those files w
 machine such as Tardis. See the comments at the top of that script for the one-off key setup, and add it to cron
 after the 03:30 backup, for example:
 `30 4 * * * REMOTE=user@host AGE_RECIPIENT=age1... /home/panther/SU-HostLedger/deploy/push-backups-offsite.sh >> /home/panther/offsite.log 2>&1`
+
+## Promo codes (free months)
+
+```
+./deploy/run.sh promo add EDINBURGH 90            # 90 free days, unlimited uses
+./deploy/run.sh promo add EDINBURGH 90 50         # at most 50 people
+./deploy/run.sh promo add EDINBURGH 90 50 2027-03-31   # code stops working after this date
+./deploy/run.sh promo list
+```
+
+Share `https://levynudge.co.uk/signup?code=EDINBURGH` to pre-fill the code. People can also type it at sign-up or on the Billing page. A code sets the trial end to today + N days (never shorter than the standard 30) and works once per account.

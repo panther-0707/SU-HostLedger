@@ -39,7 +39,7 @@ export function LoginForm({ next, demo }: { next?: string; demo: boolean }) {
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ defaultPromo }: { defaultPromo?: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signup, {});
   return (
     <form action={action} className="flex flex-col gap-5">
@@ -52,6 +52,9 @@ export function SignupForm() {
       </Field>
       <Field label="Password" htmlFor="password" hint="At least 8 characters.">
         <Input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
+      </Field>
+      <Field label="Promo code (optional)" htmlFor="promo">
+        <Input id="promo" name="promo" autoComplete="off" autoCapitalize="characters" defaultValue={state.fields?.promo ?? defaultPromo} />
       </Field>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Creating your account…" : "Create account"}

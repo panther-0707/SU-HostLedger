@@ -163,4 +163,20 @@ CREATE TABLE contact_messages (
 );
 `,
   },
+  {
+    id: 4,
+    name: "promo codes",
+    sql: `
+ALTER TABLE users ADD COLUMN trial_ends_on TEXT;
+ALTER TABLE users ADD COLUMN promo_code TEXT;
+CREATE TABLE promo_codes (
+  code TEXT PRIMARY KEY,
+  trial_days INTEGER NOT NULL,
+  max_uses INTEGER,
+  uses INTEGER NOT NULL DEFAULT 0,
+  expires_on TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`,
+  },
 ];

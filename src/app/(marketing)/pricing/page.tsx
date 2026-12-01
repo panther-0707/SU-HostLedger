@@ -85,7 +85,7 @@ export default function PricingPage() {
       </section>
 
       <p className="mt-8 text-sm text-muted">
-        Prices exclude VAT. After the trial you can still view, download and file everything. A paid plan is needed to add new data.
+        Got a promo code? Enter it when you sign up. Prices exclude VAT. After the trial you can still view, download and file everything. A paid plan is needed to add new data.
       </p>
     </div>
   );

@@ -5,6 +5,8 @@ export interface BillingUser {
   createdAt: string; // SQLite "YYYY-MM-DD HH:MM:SS" (UTC)
   subscriptionStatus: string | null;
   subscriptionPlan: string | null;
+  /** Later end date set by a promo code. */
+  trialEndsOn?: string | null;
   email?: string;
 }
 
@@ -29,7 +31,8 @@ export function trialEndsOn(createdAt: string): ISODate {
 }
 
 export function accessFor(user: BillingUser, today: ISODate): Access {
-  const trialEnd = trialEndsOn(user.createdAt);
+  const standardEnd = trialEndsOn(user.createdAt);
+  const trialEnd = user.trialEndsOn && user.trialEndsOn > standardEnd ? user.trialEndsOn : standardEnd;
   const trialDaysLeft = Math.max(0, diffDays(today, trialEnd));
   const plan = isPlanId(user.subscriptionPlan) ? user.subscriptionPlan : null;
   const status = user.subscriptionStatus;

@@ -5,21 +5,24 @@ import { z } from "zod";
 import {
   consumeAuthToken,
   createAuthToken,
+  checkPromoCode,
   createUser,
   deleteSessionsForUser,
   findUserByEmail,
   markEmailVerified,
   peekAuthToken,
+  redeemPromoCode,
   updateUserPassword,
 } from "@/lib/data/repo";
 import { sendEmail } from "@/lib/email/send";
 import { resetEmail } from "@/lib/email/templates";
 import { sendVerification } from "@/lib/auth/verification";
+import { todayUK } from "@/lib/dates";
 import { endSession, hashPassword, startSession, verifyPassword } from "@/lib/auth/session";
 
 export interface AuthState {
   error?: string;
-  fields?: { email?: string; name?: string };
+  fields?: { email?: string; name?: string; promo?: string };
 }
 
 const signupSchema = z.object({
@@ -40,8 +43,13 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  const fields = { email: String(formData.get("email") ?? ""), name: String(formData.get("name") ?? "") };
+  const promo = String(formData.get("promo") ?? "").trim().slice(0, 60);
+  const fields = { email: String(formData.get("email") ?? ""), name: String(formData.get("name") ?? ""), promo };
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
+  if (promo) {
+    const checked = checkPromoCode(promo, todayUK());
+    if (!checked.ok) return { error: checked.error, fields };
+  }
   if (findUserByEmail(parsed.data.email)) {
     return { error: "There's already an account with that email. Sign in instead.", fields };
   }
@@ -50,6 +58,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
     name: parsed.data.name,
     passwordHash: await hashPassword(parsed.data.password),
   });
+  if (promo) redeemPromoCode(user.id, promo, todayUK()); // if the code ran out in the last second, they simply get the standard trial
   await sendVerification(user.id);
   await startSession(user.id);
   redirect("/dashboard/properties/new?welcome=1");
