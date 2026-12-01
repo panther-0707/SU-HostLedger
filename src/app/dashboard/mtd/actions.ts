@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
+import { READ_ONLY_MESSAGE } from "@/lib/billing/access";
+import { canWrite } from "@/lib/billing/guard";
 import { isISODate } from "@/lib/dates";
 import { parseMoney } from "@/lib/money";
 import { createExpense, deleteExpense, getProperty } from "@/lib/data/repo";
@@ -30,6 +32,7 @@ const schema = z.object({
 
 export async function addExpense(_prev: ExpenseFormState, formData: FormData): Promise<ExpenseFormState> {
   const user = await requireUser();
+  if (!canWrite(user)) return { error: READ_ONLY_MESSAGE };
   const parsed = schema.safeParse({
     date: formData.get("date") ?? "",
     category: formData.get("category") ?? "",

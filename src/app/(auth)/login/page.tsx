@@ -9,7 +9,9 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   if (await getCurrentUser()) redirect("/dashboard");
   const { next } = await searchParams;
-  const demo = Boolean(findUserByEmail("demo@hostledger.app"));
+  // Only advertise the demo login on dev machines, or when the server owner opts in.
+  const showDemo = process.env.NODE_ENV !== "production" || process.env.HOSTLEDGER_SHOW_DEMO === "1";
+  const demo = showDemo && Boolean(findUserByEmail("demo@hostledger.app"));
   return (
     <>
       <h1 className="text-3xl font-bold">Sign in</h1>

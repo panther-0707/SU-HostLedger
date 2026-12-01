@@ -10,12 +10,21 @@ and check that a second account can't see the first one's data.
     npm run build && npm start          # in another terminal
     python e2e/journey.py               # BASE_URL=http://localhost:3000 by default
 """
-import os, re, time, sys
+import os, re, time, sys, sqlite3
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('BASE_URL','http://localhost:3000')
 S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','samples')+os.sep
 stamp=str(int(time.time()))
 email=f'host{stamp}@example.com'
+DB=os.environ.get('DATABASE_PATH') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','hostledger.db')
+def outbox(to, subject_like):
+    # emails are saved to email_outbox when no SMTP/Resend is configured
+    c=sqlite3.connect(DB, timeout=30)
+    try:
+        r=c.execute("SELECT body FROM email_outbox WHERE to_email=? AND subject LIKE ? ORDER BY created_at DESC, rowid DESC LIMIT 1",(to,subject_like)).fetchone()
+    finally: c.close()
+    assert r, f'no email to {to} like {subject_like}'
+    return re.search(r'https?://\S+', r[0]).group(0)
 log=lambda m: print('✓', m, flush=True)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
@@ -121,6 +130,37 @@ with sync_playwright() as p:
     # 14 waitlist on landing
     p3=ctx2.new_page(); p3.goto(BASE+'/', wait_until='networkidle'); p3.fill('#wl-email','lead'+email); p3.fill('#wl-area','Inverness')
     p3.get_by_role('button', name='Keep me posted').click(); expect(p3.get_by_text("you're on the list", exact=False)).to_be_visible(); log('waitlist')
+
+    # 15 email verification: banner, link, banner gone
+    pg.goto(BASE+'/dashboard', wait_until='networkidle')
+    expect(pg.get_by_text('Confirm your email so we can send', exact=False)).to_be_visible()
+    pg.goto(outbox(email,'Confirm your%')); pg.wait_for_url(re.compile(r'/dashboard\?verified=1'))
+    expect(pg.get_by_text('Email confirmed', exact=False)).to_be_visible()
+    pg.goto(BASE+'/dashboard', wait_until='networkidle'); expect(pg.get_by_text('Confirm your email so we can send', exact=False)).to_have_count(0); log('email verification')
+    # 16 forgot password: link works once, signs in, old password dead
+    pg.get_by_role('button', name='Sign out').click(); pg.wait_for_url(BASE+'/')
+    pg.goto(BASE+'/forgot-password', wait_until='networkidle'); pg.fill('#email',email); pg.click('button[type=submit]')
+    expect(pg.get_by_text("we've sent a link", exact=False)).to_be_visible()
+    pg.goto(BASE+'/forgot-password', wait_until='networkidle'); pg.fill('#email','nobody'+email); pg.click('button[type=submit]')
+    expect(pg.get_by_text("we've sent a link", exact=False)).to_be_visible()  # same answer for unknown emails
+    link=outbox(email,'Reset your%'); pg.goto(link, wait_until='networkidle')
+    pg.fill('#password','reset-pass-77'); pg.click('button[type=submit]'); pg.wait_for_url(re.compile(r'/dashboard\?reset=1'))
+    expect(pg.get_by_text('Password changed', exact=False)).to_be_visible()
+    pg.goto(link, wait_until='networkidle'); expect(pg.get_by_text('expired or already been used', exact=False)).to_be_visible(); log('password reset (single use)')
+    # 17 legal pages
+    for path,txt in (('/privacy','Privacy policy'),('/terms','Terms of service')):
+        r=pg.goto(BASE+path); assert r.status==200, (path,r.status); expect(pg.get_by_role('heading', name=txt)).to_be_visible()
+    log('privacy + terms pages')
+    # 18 trial ends -> read-only for new data, everything viewable
+    pg.goto(BASE+'/dashboard/billing', wait_until='networkidle'); expect(pg.get_by_text('Free trial', exact=True)).to_be_visible()
+    c=sqlite3.connect(DB, timeout=30); c.execute("UPDATE users SET created_at=datetime('now','-45 days') WHERE email=?",(email,)); c.commit(); c.close()
+    pg.goto(BASE+'/dashboard/properties/new', wait_until='networkidle'); pg.fill('#name','Second Flat'); pg.fill('#postcode','EH6 6QW')
+    pg.get_by_role('button', name='Use it').click(); pg.get_by_role('button', name='Add property').click()
+    expect(pg.get_by_text('free trial has ended', exact=False).first).to_be_visible()
+    pg.goto(BASE+'/dashboard/billing', wait_until='networkidle'); expect(pg.get_by_text('Trial ended', exact=True)).to_be_visible()
+    pg.goto(BASE+'/dashboard/mtd', wait_until='networkidle'); expect(pg.get_by_text('part of Host + MTD')).to_be_visible()
+    pg.goto(BASE+'/dashboard/bookings', wait_until='networkidle'); expect(pg.get_by_text('Good ', exact=False).first.or_(pg.get_by_role('heading', name='Bookings'))).to_be_visible()
+    pg.goto(BASE+'/dashboard/returns', wait_until='networkidle'); expect(pg.get_by_role('heading', name='Levy returns')).to_be_visible(); log('trial lock: read-only, still viewable')
     b.close()
     print('Browser errors:', errors or 'none')
     sys.exit(1 if errors else 0)

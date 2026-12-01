@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { Button, Field, FormMessage, Input } from "@/components/ui";
-import { login, signup, type AuthState } from "./actions";
+import { login, requestPasswordReset, resetPassword, signup, type AuthState, type ForgotState, type ResetState } from "./actions";
 
 export function LoginForm({ next, demo }: { next?: string; demo: boolean }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(login, {});
@@ -23,6 +23,9 @@ export function LoginForm({ next, demo }: { next?: string; demo: boolean }) {
       <Field label="Password" htmlFor="password">
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
       </Field>
+      <Link href="/forgot-password" className="-mt-2 text-sm font-semibold text-thistle underline-offset-2 hover:underline">
+        Forgot your password?
+      </Link>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
@@ -53,12 +56,73 @@ export function SignupForm() {
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Creating your account…" : "Create account"}
       </Button>
+      <p className="-mt-2 text-center text-[0.8125rem] text-muted">
+        By creating an account you agree to the{" "}
+        <Link href="/terms" className="underline underline-offset-2">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="underline underline-offset-2">
+          Privacy Policy
+        </Link>
+        .
+      </p>
       <p className="text-center text-sm text-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-semibold text-thistle underline-offset-2 hover:underline">
           Sign in
         </Link>
       </p>
+    </form>
+  );
+}
+
+export function ForgotForm() {
+  const [state, action, pending] = useActionState<ForgotState, FormData>(requestPasswordReset, {});
+  if (state.sent) {
+    return (
+      <FormMessage tone="success">
+        If there&apos;s an account with that email, we&apos;ve sent a link to reset your password. It works for an hour. Check your spam folder if
+        it doesn&apos;t arrive.
+      </FormMessage>
+    );
+  }
+  return (
+    <form action={action} className="flex flex-col gap-5">
+      {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
+      <Field label="Email" htmlFor="email">
+        <Input id="email" name="email" type="email" autoComplete="email" required />
+      </Field>
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? "Sending…" : "Send reset link"}
+      </Button>
+      <p className="text-center text-sm text-muted">
+        <Link href="/login" className="font-semibold text-thistle underline-offset-2 hover:underline">
+          Back to sign in
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export function ResetForm({ token }: { token: string }) {
+  const [state, action, pending] = useActionState<ResetState, FormData>(resetPassword.bind(null, token), {});
+  return (
+    <form action={action} className="flex flex-col gap-5">
+      {state.error && (
+        <FormMessage tone="error">
+          {state.error}{" "}
+          <Link href="/forgot-password" className="font-semibold underline">
+            Get a new link
+          </Link>
+        </FormMessage>
+      )}
+      <Field label="New password" htmlFor="password" hint="At least 8 characters.">
+        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
+      </Field>
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? "Saving…" : "Save new password"}
+      </Button>
     </form>
   );
 }

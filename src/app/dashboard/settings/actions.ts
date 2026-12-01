@@ -5,11 +5,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { endSession, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth/session";
 import { parseMoney } from "@/lib/money";
+import { sendVerification } from "@/lib/auth/verification";
 import {
   deleteSessionsForUser,
   deleteUser,
   findUserByEmail,
   updateUserPassword,
+  setRemindersEnabled,
   updateUserProfile,
 } from "@/lib/data/repo";
 
@@ -59,4 +61,17 @@ export async function deleteAccount(_prev: SettingsState, formData: FormData): P
   await endSession();
   deleteUser(user.id);
   redirect("/?deleted=1");
+}
+
+export async function saveReminders(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const user = await requireUser();
+  setRemindersEnabled(user.id, formData.get("reminders") === "on");
+  revalidatePath("/dashboard/settings");
+  return { ok: "Saved." };
+}
+
+export async function resendVerification(): Promise<void> {
+  const user = await requireUser();
+  await sendVerification(user.id);
+  redirect("/dashboard?resent=1");
 }

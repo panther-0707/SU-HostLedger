@@ -158,3 +158,26 @@ in `src/lib/db` and `src/lib/data/repo.ts`).
 HostLedger is software that helps hosts keep records and prepare returns. It isn't tax or legal advice.
 Rules were checked against official sources on 30 November 2026; councils can change them, so check the
 linked sources before relying on a figure.
+
+## Going live
+
+Everything below is configured with environment variables. On the Tardis server they live in `~/hostledger.env`
+(see `deploy/hostledger.env.example`).
+
+| Setting | What it does |
+| --- | --- |
+| `APP_URL` | Public address, used in emailed links and Stripe redirects |
+| `CONTACT_EMAIL`, `LEGAL_ENTITY` | Shown on the privacy policy and terms |
+| `SMTP_URL` or `RESEND_API_KEY`, `EMAIL_FROM` | Sends verification, reset and reminder emails. With neither, emails are saved to the `email_outbox` table |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_HOST`, `STRIPE_PRICE_HOST_MTD` | Turns on payments |
+
+**Billing.** New accounts get a 30-day trial. After it ends, adding properties, bookings, imports and expenses needs a
+subscription; viewing, downloading and filing never stops. Billing is per property: the Stripe quantity follows the number
+of properties automatically. In Stripe, create two recurring monthly prices (£9 and £19, GBP), a webhook endpoint at
+`https://YOUR-SITE/api/stripe/webhook` listening for `checkout.session.completed` and `customer.subscription.created`,
+`.updated` and `.deleted`, and turn on the customer portal.
+
+**Scheduled jobs** (systemd timers in `deploy/`): `npm run reminders` emails deadline reminders each morning;
+`npm run backup` keeps the 14 newest copies of the database in `~/hostledger-backups`. Copy that folder off the server too.
+
+**Other commands:** `npm run demo:remove` deletes the public demo account.

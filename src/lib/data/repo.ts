@@ -19,6 +19,14 @@ export interface User {
   plan: string;
   otherIncomePence: Pence;
   createdAt: string;
+  emailVerifiedAt: string | null;
+  remindersEnabled: boolean;
+  stripeCustomerId: string | null;
+  stripeSubscriptionId: string | null;
+  subscriptionStatus: string | null;
+  subscriptionPlan: string | null;
+  subscriptionQuantity: number | null;
+  subscriptionPeriodEnd: string | null;
 }
 
 interface UserRow {
@@ -29,6 +37,14 @@ interface UserRow {
   other_income_pence: number;
   created_at: string;
   password_hash: string;
+  email_verified_at: string | null;
+  reminders_enabled: number;
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
+  subscription_status: string | null;
+  subscription_plan: string | null;
+  subscription_quantity: number | null;
+  subscription_period_end: string | null;
 }
 
 const toUser = (r: UserRow): User => ({
@@ -38,6 +54,14 @@ const toUser = (r: UserRow): User => ({
   plan: r.plan,
   otherIncomePence: r.other_income_pence,
   createdAt: r.created_at,
+  emailVerifiedAt: r.email_verified_at,
+  remindersEnabled: r.reminders_enabled === 1,
+  stripeCustomerId: r.stripe_customer_id,
+  stripeSubscriptionId: r.stripe_subscription_id,
+  subscriptionStatus: r.subscription_status,
+  subscriptionPlan: r.subscription_plan,
+  subscriptionQuantity: r.subscription_quantity,
+  subscriptionPeriodEnd: r.subscription_period_end,
 });
 
 export function createUser(input: { email: string; name: string; passwordHash: string }): User {
@@ -68,6 +92,103 @@ export function updateUserProfile(userId: string, input: { name: string; otherIn
 
 export function updateUserPassword(userId: string, passwordHash: string): void {
   getDb().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(passwordHash, userId);
+}
+
+export function listUsers(): User[] {
+  return (getDb().prepare("SELECT * FROM users ORDER BY created_at").all() as UserRow[]).map(toUser);
+}
+
+export interface SubscriptionUpdate {
+  customerId?: string;
+  subscriptionId?: string | null;
+  status: string | null;
+  plan: string | null;
+  quantity: number | null;
+  periodEnd: string | null;
+}
+
+/** Records what Stripe says about a user's subscription. */
+export function applySubscription(userId: string, u: SubscriptionUpdate): void {
+  getDb()
+    .prepare(
+      `UPDATE users SET
+         stripe_customer_id = COALESCE(?, stripe_customer_id),
+         stripe_subscription_id = ?,
+         subscription_status = ?,
+         subscription_plan = ?,
+         subscription_quantity = ?,
+         subscription_period_end = ?
+       WHERE id = ?`,
+    )
+    .run(u.customerId ?? null, u.subscriptionId ?? null, u.status, u.plan, u.quantity, u.periodEnd, userId);
+}
+
+export function findUserByStripeCustomer(customerId: string): User | null {
+  const r = getDb().prepare("SELECT * FROM users WHERE stripe_customer_id = ?").get(customerId) as UserRow | undefined;
+  return r ? toUser(r) : null;
+}
+
+/** Returns true the first time an event id is seen, false for repeats. Stripe retries, so webhooks must be idempotent. */
+export function recordStripeEvent(id: string, type: string): boolean {
+  return getDb().prepare("INSERT OR IGNORE INTO stripe_events (id, type) VALUES (?, ?)").run(id, type).changes === 1;
+}
+
+export function forgetStripeEvent(id: string): void {
+  getDb().prepare("DELETE FROM stripe_events WHERE id = ?").run(id);
+}
+
+export function setRemindersEnabled(userId: string, enabled: boolean): void {
+  getDb().prepare("UPDATE users SET reminders_enabled = ? WHERE id = ?").run(enabled ? 1 : 0, userId);
+}
+
+export function markEmailVerified(userId: string): void {
+  getDb()
+    .prepare("UPDATE users SET email_verified_at = COALESCE(email_verified_at, datetime('now')) WHERE id = ?")
+    .run(userId);
+}
+
+/* ---------- emailed one-time tokens (verify email, reset password) ---------- */
+
+export type TokenPurpose = "verify" | "reset";
+const TOKEN_MINUTES: Record<TokenPurpose, number> = { verify: 3 * 24 * 60, reset: 60 };
+/** Stops anyone using the forms to flood an inbox. */
+const MAX_TOKENS_PER_HOUR = 5;
+
+/** Returns the token to email, or null if this user has asked for too many in the last hour. */
+export function createAuthToken(userId: string, purpose: TokenPurpose, now = new Date()): string | null {
+  const db = getDb();
+  const recent = db
+    .prepare("SELECT COUNT(*) AS n FROM auth_tokens WHERE user_id = ? AND purpose = ? AND created_at > ?")
+    .get(userId, purpose, new Date(now.getTime() - 3_600_000).toISOString()) as { n: number };
+  if (recent.n >= MAX_TOKENS_PER_HOUR) return null;
+  const token = randomBytes(32).toString("base64url");
+  db.prepare("INSERT INTO auth_tokens (id, user_id, purpose, expires_at, created_at) VALUES (?, ?, ?, ?, ?)").run(
+    hashToken(token),
+    userId,
+    purpose,
+    new Date(now.getTime() + TOKEN_MINUTES[purpose] * 60_000).toISOString(),
+    now.toISOString(),
+  );
+  return token;
+}
+
+/** Looks up a token without using it up. */
+export function peekAuthToken(token: string, purpose: TokenPurpose, now = new Date()): string | null {
+  const r = getDb()
+    .prepare("SELECT user_id, expires_at, used_at FROM auth_tokens WHERE id = ? AND purpose = ?")
+    .get(hashToken(token), purpose) as { user_id: string; expires_at: string; used_at: string | null } | undefined;
+  if (!r || r.used_at || new Date(r.expires_at).getTime() < now.getTime()) return null;
+  return r.user_id;
+}
+
+/** Checks a token and marks it used, so it only ever works once. Returns the user id. */
+export function consumeAuthToken(token: string, purpose: TokenPurpose, now = new Date()): string | null {
+  const userId = peekAuthToken(token, purpose, now);
+  if (!userId) return null;
+  const res = getDb()
+    .prepare("UPDATE auth_tokens SET used_at = ? WHERE id = ? AND used_at IS NULL")
+    .run(now.toISOString(), hashToken(token));
+  return res.changes === 1 ? userId : null;
 }
 
 export function deleteUser(userId: string): void {

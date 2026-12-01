@@ -1,0 +1,12 @@
+[Unit]
+Description=HostLedger database backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/SU-HostLedger
+Environment=PATH=%h/.nvm/versions/node/v22.23.5/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+Environment=DATABASE_PATH=%h/hostledger-data/hostledger.db
+Environment=DATABASE_JOURNAL=DELETE
+EnvironmentFile=-%h/hostledger.env
+ExecStart=%h/.nvm/versions/node/v22.23.5/bin/npm run backup

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BellRing,
   BookOpen,
+  CreditCard,
   CalendarRange,
   FileCheck2,
   Home,
@@ -39,7 +40,10 @@ const GROUPS = [
     ],
   },
   {
-    items: [{ href: "/dashboard/settings", label: "Settings", icon: Settings }],
+    items: [
+      { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
+      { href: "/dashboard/settings", label: "Settings", icon: Settings },
+    ],
   },
 ];
 

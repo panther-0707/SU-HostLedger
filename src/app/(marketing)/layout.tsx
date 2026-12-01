@@ -44,6 +44,12 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <Link href="/login" className="text-ink-soft hover:text-ink">
               Sign in
             </Link>
+            <Link href="/privacy" className="text-ink-soft hover:text-ink">
+              Privacy
+            </Link>
+            <Link href="/terms" className="text-ink-soft hover:text-ink">
+              Terms
+            </Link>
           </nav>
         </div>
         <div className="border-t border-line py-4 text-center text-[0.8125rem] text-muted">

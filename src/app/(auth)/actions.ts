@@ -2,7 +2,19 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createUser, findUserByEmail } from "@/lib/data/repo";
+import {
+  consumeAuthToken,
+  createAuthToken,
+  createUser,
+  deleteSessionsForUser,
+  findUserByEmail,
+  markEmailVerified,
+  peekAuthToken,
+  updateUserPassword,
+} from "@/lib/data/repo";
+import { sendEmail } from "@/lib/email/send";
+import { resetEmail } from "@/lib/email/templates";
+import { sendVerification } from "@/lib/auth/verification";
 import { endSession, hashPassword, startSession, verifyPassword } from "@/lib/auth/session";
 
 export interface AuthState {
@@ -38,6 +50,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
     name: parsed.data.name,
     passwordHash: await hashPassword(parsed.data.password),
   });
+  await sendVerification(user.id);
   await startSession(user.id);
   redirect("/dashboard/properties/new?welcome=1");
 }
@@ -56,4 +69,39 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
 export async function logout(): Promise<void> {
   await endSession();
   redirect("/");
+}
+
+export interface ForgotState {
+  sent?: boolean;
+  error?: string;
+}
+
+/** Always answers the same way, so nobody can use this form to find out who has an account. */
+export async function requestPasswordReset(_prev: ForgotState, formData: FormData): Promise<ForgotState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!z.email().safeParse(email).success) return { error: "Enter the email address you signed up with." };
+  const user = findUserByEmail(email);
+  if (user) {
+    const token = createAuthToken(user.id, "reset");
+    if (token) await sendEmail(resetEmail(user.email, user.name, token));
+  }
+  return { sent: true };
+}
+
+export interface ResetState {
+  error?: string;
+}
+
+export async function resetPassword(token: string, _prev: ResetState, formData: FormData): Promise<ResetState> {
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 8) return { error: "Use at least 8 characters for your new password." };
+  if (password.length > 200) return { error: "That password is too long." };
+  if (!peekAuthToken(token, "reset")) return { error: "This reset link has expired or already been used. Ask for a new one." };
+  const userId = consumeAuthToken(token, "reset");
+  if (!userId) return { error: "This reset link has expired or already been used. Ask for a new one." };
+  updateUserPassword(userId, await hashPassword(password));
+  deleteSessionsForUser(userId); // signs out anyone who had the old password
+  markEmailVerified(userId); // they just proved they own the inbox
+  await startSession(userId);
+  redirect("/dashboard?reset=1");
 }

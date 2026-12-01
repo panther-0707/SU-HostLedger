@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, Field, FormMessage, Input } from "@/components/ui";
-import { changePassword, deleteAccount, saveProfile, type SettingsState } from "./actions";
+import { Button, Checkbox, Field, FormMessage, Input } from "@/components/ui";
+import { changePassword, deleteAccount, saveProfile, saveReminders, type SettingsState } from "./actions";
 
 function Message({ state }: { state: SettingsState }) {
   if (state.error) return <FormMessage tone="error">{state.error}</FormMessage>;
@@ -65,6 +65,30 @@ export function DeleteAccountForm({ email }: { email: string }) {
       <div>
         <Button type="submit" variant="danger" disabled={pending}>
           {pending ? "Deleting…" : "Delete my account and data"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function RemindersForm({ enabled, verified }: { enabled: boolean; verified: boolean }) {
+  const [state, action, pending] = useActionState<SettingsState, FormData>(saveReminders, {});
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <Message state={state} />
+      <Checkbox
+        name="reminders"
+        label="Email me before deadlines"
+        hint={
+          verified
+            ? "A heads-up 14, 7 and 1 days before returns, payments, registers and licences are due, and again if one is overdue."
+            : "Confirm your email first. Reminders only go to confirmed addresses."
+        }
+        defaultChecked={enabled}
+      />
+      <div>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
         </Button>
       </div>
     </form>

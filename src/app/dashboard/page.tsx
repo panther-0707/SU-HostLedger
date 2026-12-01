@@ -8,7 +8,7 @@ import { getJurisdiction } from "@/lib/levy/jurisdictions";
 import { formatGBP } from "@/lib/money";
 import { taxYearLabel, taxYearOf } from "@/lib/mtd/mtd";
 import { complianceCalendar, dashboardStats, returnsOverview } from "@/lib/services";
-import { Badge, LinkButton, Panel, SEVERITY_LABEL, Stat, cx } from "@/components/ui";
+import { Badge, FormMessage, LinkButton, Panel, SEVERITY_LABEL, Stat, cx } from "@/components/ui";
 import { groupStatus } from "./returns/status";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -18,7 +18,8 @@ function greeting(): string {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-export default async function OverviewPage() {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ verified?: string; resent?: string; reset?: string }> }) {
+  const q = await searchParams;
   const user = await requireUser();
   const today = todayUK();
   const stats = dashboardStats(user.id, today);
@@ -38,6 +39,10 @@ export default async function OverviewPage() {
 
   return (
     <>
+      {q.verified === "1" && <div className="mb-6"><FormMessage tone="success">Email confirmed. Thanks!</FormMessage></div>}
+      {q.verified === "0" && <div className="mb-6"><FormMessage tone="error">That confirmation link has expired or was already used. Use the button at the top of the page to get a new one.</FormMessage></div>}
+      {q.resent === "1" && <div className="mb-6"><FormMessage tone="info">Sent. Check your inbox for a new confirmation link.</FormMessage></div>}
+      {q.reset === "1" && <div className="mb-6"><FormMessage tone="success">Password changed. You&apos;re signed in.</FormMessage></div>}
       <div className="mb-8">
         <h1 className="text-[2rem] font-bold">
           {greeting()}, {firstName}

@@ -10,6 +10,7 @@ Environment=NODE_ENV=production
 Environment=PORT=4823
 Environment=DATABASE_PATH=%h/hostledger-data/hostledger.db
 Environment=DATABASE_JOURNAL=DELETE
+EnvironmentFile=-%h/hostledger.env
 # systemd doesn't load nvm, so call the exact node binary directly
 ExecStart=%h/.nvm/versions/node/v22.23.5/bin/node node_modules/next/dist/bin/next start
 Restart=always

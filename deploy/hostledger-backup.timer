@@ -1,0 +1,9 @@
+[Unit]
+Description=HostLedger database backup (daily)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Europe/London
+Persistent=true
+
+[Install]
+WantedBy=timers.target

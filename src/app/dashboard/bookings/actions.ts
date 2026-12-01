@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
+import { READ_ONLY_MESSAGE } from "@/lib/billing/access";
+import { canWrite } from "@/lib/billing/guard";
 import { diffDays, isISODate } from "@/lib/dates";
 import { parseMoney } from "@/lib/money";
 import { createBooking, deleteBooking, getProperty, updateBooking, type BookingInput } from "@/lib/data/repo";
@@ -80,6 +82,7 @@ export async function saveBooking(
   formData: FormData,
 ): Promise<BookingFormState> {
   const user = await requireUser();
+  if (!bookingId && !canWrite(user)) return { error: READ_ONLY_MESSAGE };
   const get = (k: string) => String(formData.get(k) ?? "");
   const parsed = schema.safeParse({
     propertyId: get("propertyId"),

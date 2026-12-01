@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["nodemailer"],
   experimental: {
     // Booking exports can be a few MB for busy hosts.
     serverActions: { bodySizeLimit: "4mb" },

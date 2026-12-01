@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
+import { READ_ONLY_MESSAGE } from "@/lib/billing/access";
+import { canWrite } from "@/lib/billing/guard";
 import { calculateLevy } from "@/lib/levy/engine";
 import { parseBookingsCsv, type CsvFormat, type DateOrder, FORMAT_LABELS } from "@/lib/import/csv";
 import {
@@ -164,6 +166,7 @@ export async function previewImport(opts: ImportOptions): Promise<PreviewResult>
 
 export async function commitImport(opts: ImportOptions): Promise<{ error?: string; created?: number; updated?: number }> {
   const user = await requireUser();
+  if (!canWrite(user)) return { error: READ_ONLY_MESSAGE };
   const a = analyse(user.id, opts);
   if ("error" in a) return { error: a.error };
   if (!a.toImport.length) return { error: "There are no valid rows to import." };

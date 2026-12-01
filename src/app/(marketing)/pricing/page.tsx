@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { LinkButton, cx } from "@/components/ui";
+import { site } from "@/lib/site";
 
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pricing" };
 
 const PLANS = [
@@ -84,13 +86,13 @@ export default function PricingPage() {
             Managing returns for lots of hosts? Volume pricing starts from £5 per property a month, with every client in one place.
           </p>
         </div>
-        <LinkButton href="mailto:hello@hostledger.app?subject=HostLedger%20for%20agents" variant="secondary">
+        <LinkButton href={site.contactEmail ? `mailto:${site.contactEmail}?subject=HostLedger%20for%20agents` : "/signup"} variant="secondary">
           Email us
         </LinkButton>
       </section>
 
       <p className="mt-8 text-sm text-muted">
-        Prices exclude VAT. While HostLedger is in early access, every account is on the free trial with all features switched on.
+        Prices exclude VAT. After the trial you can still view, download and file everything. A paid plan is needed to add new data.
       </p>
     </div>
   );

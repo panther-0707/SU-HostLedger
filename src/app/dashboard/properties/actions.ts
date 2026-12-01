@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
+import { READ_ONLY_MESSAGE } from "@/lib/billing/access";
+import { canWrite } from "@/lib/billing/guard";
+import { syncSubscriptionQuantity } from "@/lib/billing/webhook";
 import { isISODate } from "@/lib/dates";
 import { createProperty, deleteProperty, updateProperty, type PropertyInput } from "@/lib/data/repo";
 import { findJurisdiction } from "@/lib/levy/jurisdictions";
@@ -69,6 +72,7 @@ export async function saveProperty(
   formData: FormData,
 ): Promise<PropertyFormState> {
   const user = await requireUser();
+  if (!propertyId && !canWrite(user)) return { error: READ_ONLY_MESSAGE };
   const parsed = readForm(formData);
   if (!parsed.success) return errorsOf(parsed.error);
   const input = parsed.data as PropertyInput;
@@ -78,6 +82,7 @@ export async function saveProperty(
     if (!updateProperty(user.id, propertyId, input)) return { error: "That property no longer exists." };
   } else {
     id = createProperty(user.id, input).id;
+    await syncSubscriptionQuantity(user.id);
   }
   revalidatePath("/dashboard", "layout");
   redirect(propertyId ? `/dashboard/properties/${id}?saved=1` : `/dashboard/properties/${id}?created=1`);
@@ -86,6 +91,7 @@ export async function saveProperty(
 export async function removeProperty(propertyId: string): Promise<void> {
   const user = await requireUser();
   deleteProperty(user.id, propertyId);
+  await syncSubscriptionQuantity(user.id);
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/properties");
 }

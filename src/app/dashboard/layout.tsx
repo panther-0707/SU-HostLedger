@@ -3,14 +3,17 @@ import { requireUser } from "@/lib/auth/session";
 import { actionable } from "@/lib/compliance/calendar";
 import { todayUK, formatDate } from "@/lib/dates";
 import { complianceCalendar } from "@/lib/services";
+import { accessFor } from "@/lib/billing/access";
 import { Logo } from "@/components/logo";
 import { logout } from "../(auth)/actions";
 import { DashboardNav } from "./nav";
 import { MobileMenu } from "./mobile-menu";
+import { Banners } from "./banners";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const today = todayUK();
+  const access = accessFor(user, today);
   const alertCount = actionable(complianceCalendar(user.id, today)).length;
 
   return (
@@ -34,6 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </aside>
 
       <div className="min-w-0">
+        <Banners user={user} access={access} />
         <header className="no-print relative flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
           <Logo href="/dashboard" />
           <MobileMenu alertCount={alertCount} />

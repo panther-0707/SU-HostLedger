@@ -104,4 +104,50 @@ CREATE TABLE leads (
 );
 `,
   },
+  {
+    id: 2,
+    name: "email verification, password reset, billing, reminders",
+    sql: `
+ALTER TABLE users ADD COLUMN email_verified_at TEXT;
+ALTER TABLE users ADD COLUMN reminders_enabled INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN stripe_customer_id TEXT;
+ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT;
+ALTER TABLE users ADD COLUMN subscription_status TEXT;      -- Stripe status: active, past_due, canceled...
+ALTER TABLE users ADD COLUMN subscription_plan TEXT;        -- 'host' | 'host_mtd'
+ALTER TABLE users ADD COLUMN subscription_quantity INTEGER;
+ALTER TABLE users ADD COLUMN subscription_period_end TEXT;
+CREATE UNIQUE INDEX users_stripe_customer ON users(stripe_customer_id) WHERE stripe_customer_id IS NOT NULL;
+
+CREATE TABLE auth_tokens (
+  id TEXT PRIMARY KEY,               -- sha256 of the emailed token
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  purpose TEXT NOT NULL,             -- 'reset' | 'verify'
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX auth_tokens_user ON auth_tokens(user_id, purpose, created_at);
+
+CREATE TABLE reminders_sent (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reminder_key TEXT NOT NULL,
+  sent_on TEXT NOT NULL,
+  PRIMARY KEY (user_id, reminder_key)
+);
+
+CREATE TABLE email_outbox (
+  id TEXT PRIMARY KEY,
+  to_email TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE stripe_events (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL,
+  received_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`,
+  },
 ];

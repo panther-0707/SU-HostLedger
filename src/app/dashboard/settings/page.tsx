@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { penceToDecimal } from "@/lib/money";
 import { PageHeader, Panel } from "@/components/ui";
-import { DeleteAccountForm, PasswordForm, ProfileForm } from "./settings-forms";
+import Link from "next/link";
+import { DeleteAccountForm, PasswordForm, ProfileForm, RemindersForm } from "./settings-forms";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -19,8 +20,16 @@ export default async function SettingsPage() {
         <Panel className="p-6">
           <h2 className="mb-1 text-xl font-bold">Plan</h2>
           <p className="text-sm text-muted">
-            You&apos;re on the free trial with every feature switched on. Paid plans start at £9 per property per month once billing launches.
+            See your trial, plan and payments in{" "}
+            <Link href="/dashboard/billing" className="font-semibold text-thistle underline">
+              Billing
+            </Link>
+            .
           </p>
+        </Panel>
+        <Panel className="p-6">
+          <h2 className="mb-5 text-xl font-bold">Reminders</h2>
+          <RemindersForm enabled={user.remindersEnabled} verified={Boolean(user.emailVerifiedAt)} />
         </Panel>
         <Panel className="p-6">
           <h2 className="mb-5 text-xl font-bold">Password</h2>

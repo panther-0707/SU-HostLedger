@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "tsx scripts/seed.ts",
-    "db:reset": "tsx scripts/reset-db.ts"
+    "db:reset": "tsx scripts/reset-db.ts",
+    "reminders": "tsx scripts/reminders.ts",
+    "backup": "tsx scripts/backup.ts",
+    "demo:remove": "tsx scripts/remove-demo.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
@@ -19,6 +22,7 @@
     "bcryptjs": "^3.0.3",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",
+    "nodemailer": "^10.6.2",
     "papaparse": "^5.7.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -28,6 +32,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
