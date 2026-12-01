@@ -41,7 +41,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     <>
       {q.verified === "1" && <div className="mb-6"><FormMessage tone="success">Email confirmed. Thanks!</FormMessage></div>}
       {q.verified === "0" && <div className="mb-6"><FormMessage tone="error">That confirmation link has expired or was already used. Use the button at the top of the page to get a new one.</FormMessage></div>}
-      {q.resent === "1" && <div className="mb-6"><FormMessage tone="info">Sent. Check your inbox for a new confirmation link.</FormMessage></div>}
+      {q.resent === "1" && <div className="mb-6"><FormMessage tone="info">Sent. Check your inbox, and your junk folder, for a new confirmation link.</FormMessage></div>}
       {q.reset === "1" && <div className="mb-6"><FormMessage tone="success">Password changed. You&apos;re signed in.</FormMessage></div>}
       <div className="mb-8">
         <h1 className="text-[2rem] font-bold">
