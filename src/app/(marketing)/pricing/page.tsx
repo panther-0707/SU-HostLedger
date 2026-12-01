@@ -19,7 +19,7 @@ const PLANS = [
     name: "Host",
     price: "£9",
     per: "per property a month",
-    blurb: "Everything you need to stay on top of levies, registers and licences.",
+    blurb: "Everything you need to stay on top of levies, registers and licences. £6 each from your sixth property.",
     features: [
       "Unlimited bookings",
       "Airbnb, Booking.com and email import",
@@ -35,7 +35,7 @@ const PLANS = [
     name: "Host + MTD",
     price: "£14",
     per: "per property a month",
-    blurb: "Adds Making Tax Digital, for hosts whose income has reached the thresholds.",
+    blurb: "Adds Making Tax Digital, for hosts whose income has reached the thresholds. £10 each from your sixth property.",
     features: ["Everything in Host", "Income and expenses by HMRC quarter", "Check when MTD applies to you", "Quarterly figures as CSV"],
     cta: { label: "Start 30-day free trial", href: "/signup" },
   },

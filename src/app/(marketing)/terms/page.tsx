@@ -41,7 +41,7 @@ export default function TermsPage() {
           After that, adding new properties, bookings, imports and expenses needs a paid plan. You can always view, download and file what you already have.
         </li>
         <li>
-          Plans are charged per property each month: Host £9 and Host + MTD £14, plus VAT if it applies. Adding or removing a property changes the next charge
+          Plans are charged per property each month: Host £9 and Host + MTD £14 for each of your first five properties, then £6 and £10 for each property after that, plus VAT if it applies. Adding or removing a property changes the next charge
           and may be pro-rated.
         </li>
         <li>Subscriptions renew monthly until cancelled. Payments are taken by Stripe.</li>

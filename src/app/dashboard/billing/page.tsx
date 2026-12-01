@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { accessFor } from "@/lib/billing/access";
-import { PLANS, type PlanId } from "@/lib/billing/plans";
+import { FULL_PRICE_UP_TO, PLANS, monthlyPence, type PlanId } from "@/lib/billing/plans";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { listProperties } from "@/lib/data/repo";
 import { formatDate, todayUK } from "@/lib/dates";
@@ -47,7 +47,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               `Your trial ended on ${formatDate(access.trialEndsOn, "long")}. You can still view, download and file everything. Choose a plan to add new properties, bookings and expenses.`}
             {paying && access.plan && (
               <>
-                {PLANS[access.plan].name} for {user.subscriptionQuantity ?? count} propert{(user.subscriptionQuantity ?? count) === 1 ? "y" : "ies"}, {formatGBP(PLANS[access.plan].pricePence * (user.subscriptionQuantity ?? count))} a month
+                {PLANS[access.plan].name} for {user.subscriptionQuantity ?? count} propert{(user.subscriptionQuantity ?? count) === 1 ? "y" : "ies"}, {formatGBP(monthlyPence(access.plan, user.subscriptionQuantity ?? count))} a month
                 plus VAT.
                 {user.subscriptionPeriodEnd && ` Current period ends ${formatDate(user.subscriptionPeriodEnd.slice(0, 10), "long")}.`}
               </>
@@ -76,7 +76,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 </div>
                 <p className="mt-3 flex-1 text-ink-soft">{PLANS[id].blurb}</p>
                 <p className="mt-3 text-sm text-muted">
-                  For your {count} propert{count === 1 ? "y" : "ies"}: {formatGBP(PLANS[id].pricePence * count)} a month.
+                  For your {count} propert{count === 1 ? "y" : "ies"}: {formatGBP(monthlyPence(id, count))} a month. From the {FULL_PRICE_UP_TO + 1}th property, {formatGBP(PLANS[id].extraPricePence)} each.
                 </p>
                 <div className="mt-5">{enabled ? <CheckoutButton plan={id} label={`Choose ${PLANS[id].name}`} primary={id === "host"} /> : null}</div>
               </Panel>

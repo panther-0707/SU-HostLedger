@@ -146,7 +146,7 @@ in `src/lib/db` and `src/lib/data/repo.ts`).
 
 ## Roadmap
 
-- Stripe billing (£9 / £14 per property per month)
+- Stripe billing (£9 / £14 per property per month, cheaper from the 6th property)
 - Submit MTD updates directly through HMRC's API (requires HMRC software recognition)
 - A forwarding email address per host, so booking confirmations are added automatically
 - Integrations with channel managers that have open APIs (Smoobu, Beds24, Lodgify)
@@ -175,7 +175,7 @@ Everything below is configured with environment variables. On the Tardis server 
 
 **Billing.** New accounts get a 30-day trial. After it ends, adding properties, bookings, imports and expenses needs a
 subscription; viewing, downloading and filing never stops. Billing is per property: the Stripe quantity follows the number
-of properties automatically. In Stripe, create two recurring monthly prices (£9 and £14, GBP), a webhook endpoint at
+of properties automatically. In Stripe, create two recurring monthly prices (£9 and £14 for the first five properties, £6 and £10 after; the `stripe:setup` command creates them), a webhook endpoint at
 `https://YOUR-SITE/api/stripe/webhook` listening for `checkout.session.completed` and `customer.subscription.created`,
 `.updated` and `.deleted`, and turn on the customer portal.
 
