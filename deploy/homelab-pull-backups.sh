@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs on the HOMELAB (not on Tardis). Pulls HostLedger's nightly database backups from
+# Runs on the HOMELAB (not on Tardis). Pulls LevyNudge's nightly database backups from
 # Tardis, checks each new one is a healthy SQLite file, and keeps the newest 60 copies.
 #
 #   TARDIS_HOST=panther@192.168.0.130 ./homelab-pull-backups.sh

@@ -1,9 +1,11 @@
-# SU-HostLedger
+# LevyNudge
+
+> Renamed from HostLedger. The repository, service files, database file and `HOSTLEDGER_*` settings keep the old name so nothing already deployed breaks.
 
 **The visitor levy, worked out for every booking.**
 
-HostLedger is compliance software for small UK holiday-let hosts (1 to 20 properties). Hosts bring in their
-Airbnb and Booking.com bookings, and HostLedger works out the visitor levy on every stay, prepares each
+LevyNudge is compliance software for small UK holiday-let hosts (1 to 20 properties). Hosts bring in their
+Airbnb and Booking.com bookings, and LevyNudge works out the visitor levy on every stay, prepares each
 quarterly return in the format the council asks for, and reminds them before every register, licence and
 Making Tax Digital deadline.
 
@@ -34,7 +36,7 @@ with one flat has the same quarterly return and the same penalties.
 - **Quarterly returns**: monthly figures in the form visitorlevy.scot asks for (accommodation revenue,
   revenue booked before the trigger date, revenue beyond the night cap), plus every stay. Download CSV, print
   or save as PDF, and mark as submitted and paid.
-- **Import**: Airbnb reservations and transaction exports, Booking.com reservation exports, and a HostLedger
+- **Import**: Airbnb reservations and transaction exports, Booking.com reservation exports, and a LevyNudge
   template. Preview before saving; re-importing updates bookings instead of duplicating them.
 - **Add from email**: paste a booking confirmation and get a pre-filled booking. Works offline with built-in
   rules; optionally uses Claude if `ANTHROPIC_API_KEY` is set.
@@ -155,7 +157,7 @@ in `src/lib/db` and `src/lib/data/repo.ts`).
 
 ## Disclaimer
 
-HostLedger is software that helps hosts keep records and prepare returns. It isn't tax or legal advice.
+LevyNudge is software that helps hosts keep records and prepare returns. It isn't tax or legal advice.
 Rules were checked against official sources on 30 November 2026; councils can change them, so check the
 linked sources before relying on a figure.
 

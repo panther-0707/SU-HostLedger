@@ -16,7 +16,7 @@ export const CHANNEL_LABELS: Record<Channel, string> = {
 export type CsvFormat = "hostledger" | "airbnb_reservations" | "airbnb_transactions" | "booking_com";
 
 export const FORMAT_LABELS: Record<CsvFormat, string> = {
-  hostledger: "HostLedger template",
+  hostledger: "LevyNudge template",
   airbnb_reservations: "Airbnb reservations export",
   airbnb_transactions: "Airbnb transaction history",
   booking_com: "Booking.com reservations export",
@@ -275,7 +275,7 @@ export function parseBookingsCsv(
       rows: [],
       fileWarnings: [],
       error:
-        "We couldn't recognise this file. Use an Airbnb or Booking.com export, or download the HostLedger template.",
+        "We couldn't recognise this file. Use an Airbnb or Booking.com export, or download the LevyNudge template.",
     };
   }
 

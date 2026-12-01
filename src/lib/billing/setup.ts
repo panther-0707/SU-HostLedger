@@ -12,7 +12,7 @@ interface Plan {
 
 // Lookup keys change whenever the pricing structure does, because Stripe prices can't be edited.
 const PLANS: Plan[] = [
-  { key: "host", name: "HostLedger Host", pence: APP_PLANS.host.pricePence, lookupKey: "hostledger_host_flat_700" },
+  { key: "host", name: "LevyNudge Host", pence: APP_PLANS.host.pricePence, lookupKey: "hostledger_host_flat_700" },
 ];
 
 const EVENTS = [

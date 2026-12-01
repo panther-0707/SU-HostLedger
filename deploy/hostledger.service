@@ -1,6 +1,6 @@
 # Copy to ~/.local/share/systemd/user/hostledger.service on the Tardis sandbox
 [Unit]
-Description=HostLedger
+Description=LevyNudge
 After=network.target
 
 [Service]

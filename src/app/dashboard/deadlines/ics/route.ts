@@ -25,13 +25,13 @@ export async function GET(req: Request) {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const alerts = complianceCalendar(user.id, todayUK()).filter((a) => a.date && a.severity !== "done");
 
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HostLedger//Deadlines//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:HostLedger deadlines"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LevyNudge//Deadlines//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:LevyNudge deadlines"];
   for (const a of alerts) {
     const d = a.date!.replace(/-/g, "");
     const next = addDays(a.date!, 1).replace(/-/g, "");
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${a.id.replace(/[^a-zA-Z0-9-]/g, "-")}-${user.id}@hostledger`,
+      `UID:${a.id.replace(/[^a-zA-Z0-9-]/g, "-")}-${user.id}@levynudge`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${d}`,
       `DTEND;VALUE=DATE:${next}`,
@@ -49,7 +49,7 @@ export async function GET(req: Request) {
   return new Response(lines.join("\r\n") + "\r\n", {
     headers: {
       "content-type": "text/calendar; charset=utf-8",
-      "content-disposition": 'attachment; filename="hostledger-deadlines.ics"',
+      "content-disposition": 'attachment; filename="levynudge-deadlines.ics"',
       "cache-control": "private, no-store",
     },
   });

@@ -11,7 +11,7 @@ const PLANS = [
     name: "Calculator",
     price: "Free",
     per: "",
-    blurb: "Work out the levy on a single booking, anywhere HostLedger covers.",
+    blurb: "Work out the levy on a single booking, anywhere LevyNudge covers.",
     features: ["Every UK levy area", "Shows the working, line by line", "No account needed"],
     cta: { label: "Open the calculator", href: "/calculator" },
   },
@@ -27,7 +27,7 @@ const PLANS = [
       "CSV and PDF copies, kept for 5 years",
       "Register and licence reminders",
       "Deadlines in your own calendar",
-      "Income and expenses by tax quarter, as CSV (HostLedger doesn't file with HMRC)",
+      "Income and expenses by tax quarter, as CSV (LevyNudge doesn't file with HMRC)",
     ],
     cta: { label: "Start 30-day free trial", href: "/signup" },
     featured: true,
@@ -79,7 +79,7 @@ export default function PricingPage() {
             Managing returns for lots of hosts? Volume pricing starts from £5 per property a month, with every client in one place.
           </p>
         </div>
-        <LinkButton href={site.contactEmail ? `mailto:${site.contactEmail}?subject=HostLedger%20for%20agents` : "/contact"} variant="secondary">
+        <LinkButton href={site.contactEmail ? `mailto:${site.contactEmail}?subject=LevyNudge%20for%20agents` : "/contact"} variant="secondary">
           Email us
         </LinkButton>
       </section>

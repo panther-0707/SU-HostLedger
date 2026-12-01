@@ -20,7 +20,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
       {properties.length === 0 ? (
         <EmptyState
           title="Add a property first"
-          body="Imported bookings need a property so HostLedger knows which rules apply."
+          body="Imported bookings need a property so LevyNudge knows which rules apply."
           action={<LinkButton href="/dashboard/properties/new">Add property</LinkButton>}
         />
       ) : (

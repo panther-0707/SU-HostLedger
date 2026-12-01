@@ -1,5 +1,5 @@
 """
-End-to-end journey test for HostLedger.
+End-to-end journey test for LevyNudge.
 
 Runs a new host through the whole product in a real browser: sign up, add a property, import
 Airbnb and Booking.com CSVs (and re-import to check deduplication), add a booking from an email and

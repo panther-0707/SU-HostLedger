@@ -1,7 +1,7 @@
 import type { Jurisdiction, PerPersonNightRule } from "./types";
 
 /**
- * The rules for every area HostLedger supports.
+ * The rules for every area LevyNudge supports.
  *
  * Each entry links to its official source. When a council has not yet
  * published a detail (for example its filing timetable or the share providers
@@ -116,7 +116,7 @@ export const JURISDICTIONS: Jurisdiction[] = [
     summary: "7% of the accommodation cost for the full length of the stay, from 1 April 2027.",
     notes: [
       "Applies to bookings made from 1 October 2026 for stays on or after 1 April 2027.",
-      "Providers keep a percentage of the levy, but the council has not published the figure yet, so HostLedger shows the full amount as payable.",
+      "Providers keep a percentage of the levy, but the council has not published the figure yet, so LevyNudge shows the full amount as payable.",
     ],
     sources: [
       { title: "VisitScotland: approved visitor levy schemes", url: "https://www.visitscotland.org/tourism-events-industry/visitor-levy" },
@@ -188,7 +188,7 @@ export const JURISDICTIONS: Jurisdiction[] = [
     registration: null,
     summary: "No visitor levy has been approved in your council area yet. You still need a short-term let licence.",
     notes: [
-      "Councils can introduce a levy after consulting locally. HostLedger watches for new schemes and will alert you.",
+      "Councils can introduce a levy after consulting locally. LevyNudge watches for new schemes and will alert you.",
       "Short-term lets in Scotland need a licence from the council; keep your licence number and expiry date up to date.",
     ],
     sources: [
@@ -235,7 +235,7 @@ export const JURISDICTIONS: Jurisdiction[] = [
     registration: WALES_REGISTRATION,
     summary: "No levy in your council area yet, but you must join the Welsh visitor accommodation register by 31 March 2027.",
     notes: [
-      "Welsh councils can start a levy on 1 April or 1 October each year, with 12 months' notice. HostLedger will alert you.",
+      "Welsh councils can start a levy on 1 April or 1 October each year, with 12 months' notice. LevyNudge will alert you.",
     ],
     sources: WALES_SOURCES,
     lastChecked: "2026-11-30",
@@ -259,7 +259,7 @@ export const JURISDICTIONS: Jurisdiction[] = [
     },
     summary: "No visitor levy yet. A national short-term let register is expected by March 2027, and mayors are getting powers to add overnight levies.",
     notes: [
-      "The Overnight Visitor Levy Bill will let mayoral and foundation strategic authorities introduce a levy. HostLedger will add each one as it's announced.",
+      "The Overnight Visitor Levy Bill will let mayoral and foundation strategic authorities introduce a levy. LevyNudge will add each one as it's announced.",
       "Manchester and Liverpool hotels already pay a charge through business improvement districts; that isn't covered here.",
     ],
     sources: [

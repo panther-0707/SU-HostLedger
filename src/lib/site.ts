@@ -4,12 +4,12 @@ export function appUrl(): string {
 }
 
 export const site = {
-  name: "HostLedger",
+  name: "LevyNudge",
   /** Shown on the privacy and terms pages. Set CONTACT_EMAIL on the server. */
   get contactEmail(): string | null {
     return process.env.CONTACT_EMAIL || null;
   },
-  /** Your company name once registered, e.g. "HostLedger Ltd". Until then it's you as an individual. */
+  /** Your company name once registered, e.g. "LevyNudge Ltd". Until then it's you as an individual. */
   get legalEntity(): string | null {
     return process.env.LEGAL_ENTITY || null;
   },

@@ -1,5 +1,5 @@
 [Unit]
-Description=HostLedger database backup
+Description=LevyNudge database backup
 
 [Service]
 Type=oneshot

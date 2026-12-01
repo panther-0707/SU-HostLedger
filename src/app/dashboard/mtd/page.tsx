@@ -30,7 +30,7 @@ export default async function MtdPage({ searchParams }: { searchParams: Promise<
     <>
       <PageHeader
         title="Making Tax Digital"
-        description="Your property income and expenses, grouped into the quarters HMRC asks for. HostLedger doesn't send anything to HMRC, so copy these figures into your MTD-compatible software or give them to your accountant."
+        description="Your property income and expenses, grouped into the quarters HMRC asks for. LevyNudge doesn't send anything to HMRC, so copy these figures into your MTD-compatible software or give them to your accountant."
       />
 
       <Panel className={cx("mb-8 p-6", o.status.mandatedFrom ? "border-thistle" : "")}>
@@ -41,7 +41,7 @@ export default async function MtdPage({ searchParams }: { searchParams: Promise<
             </h2>
             <p className="mt-2 text-ink-soft">{o.status.explanation}</p>
             <p className="mt-2 text-sm text-muted">
-              Based on your bookings in HostLedger
+              Based on your bookings in LevyNudge
               {user.otherIncomePence > 0 ? ` plus ${formatGBP(user.otherIncomePence)} a year of other self-employed or property income` : ""}.{" "}
               <Link href="/dashboard/settings" className="font-semibold text-thistle underline">
                 {user.otherIncomePence > 0 ? "Change" : "Add other income"}
@@ -151,7 +151,7 @@ export default async function MtdPage({ searchParams }: { searchParams: Promise<
       </div>
       <p className="mb-10 text-[0.8125rem] text-muted">
         Income is everything guests paid except the levy (accommodation, cleaning and extras), counted on the check-in date. If you use cash
-        basis, HMRC counts income when you receive it, so payouts that land in a different quarter may move. HostLedger doesn&apos;t send updates
+        basis, HMRC counts income when you receive it, so payouts that land in a different quarter may move. LevyNudge doesn&apos;t send updates
         to HMRC yet.{" "}
         <a href={`/dashboard/mtd/csv?year=${year}`} className="font-semibold text-thistle underline">
           Download these figures as CSV

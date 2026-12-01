@@ -12,7 +12,7 @@ if (!to) {
 }
 const via = process.env.SMTP_URL ? "SMTP" : process.env.RESEND_API_KEY ? "Resend" : "nothing (saved to outbox only)";
 console.log(`Sending via ${via}...`);
-sendEmail({ to, subject: "HostLedger test email", text: "If you can read this, HostLedger can send email." }).then((r) => {
+sendEmail({ to, subject: "LevyNudge test email", text: "If you can read this, LevyNudge can send email." }).then((r) => {
   console.log(r.ok ? `OK (${r.via}). Check the inbox and spam folder of ${to}.` : `FAILED: ${r.error}`);
   process.exitCode = r.ok ? 0 : 1;
 });

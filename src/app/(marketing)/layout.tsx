@@ -30,7 +30,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           <div className="max-w-xl">
             <Logo />
             <p className="mt-3 text-muted">
-              HostLedger is software that helps you keep records and prepare returns. It isn&apos;t tax or legal advice, and you&apos;re
+              LevyNudge is software that helps you keep records and prepare returns. It isn&apos;t tax or legal advice, and you&apos;re
               responsible for what you submit. Rules are checked against official council and government sources.
             </p>
           </div>
@@ -56,7 +56,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </nav>
         </div>
         <div className="border-t border-line py-4 text-center text-[0.8125rem] text-muted">
-          Built in Edinburgh. © {new Date().getFullYear()} HostLedger.
+          Built in Edinburgh. © {new Date().getFullYear()} LevyNudge.
         </div>
       </footer>
     </div>

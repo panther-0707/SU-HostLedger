@@ -63,7 +63,7 @@ export default async function DeadlinesPage() {
       {properties.length === 0 ? (
         <EmptyState
           title="No properties yet"
-          body="Add a property and HostLedger will list every deadline that applies to it."
+          body="Add a property and LevyNudge will list every deadline that applies to it."
           action={<LinkButton href="/dashboard/properties/new">Add property</LinkButton>}
         />
       ) : (

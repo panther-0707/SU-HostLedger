@@ -9,7 +9,7 @@ import { LinkButton } from "@/components/ui";
 import { WaitlistForm } from "./waitlist-form";
 
 export const metadata: Metadata = {
-  title: { absolute: "HostLedger: the visitor levy, worked out for every booking" },
+  title: { absolute: "LevyNudge: the visitor levy, worked out for every booking" },
 };
 
 const EXAMPLE = {
@@ -26,8 +26,8 @@ const PLACES = ["edinburgh", "glasgow", "aberdeen", "stirling", "west_dunbartons
 
 const FAQ = [
   {
-    q: "Does HostLedger submit the return for me?",
-    a: "Not yet. It prepares every figure the council's platform asks for, in the same order, so submitting takes a few minutes. You mark it as submitted and paid, and HostLedger keeps the record for five years.",
+    q: "Does LevyNudge submit the return for me?",
+    a: "Not yet. It prepares every figure the council's platform asks for, in the same order, so submitting takes a few minutes. You mark it as submitted and paid, and LevyNudge keeps the record for five years.",
   },
   {
     q: "Which booking sites does it work with?",
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: "Is this tax advice?",
-    a: "No. HostLedger is software that keeps your records and applies the published rules. You stay responsible for your returns, and where a council hasn't published a detail yet, HostLedger tells you rather than guessing.",
+    a: "No. LevyNudge is software that keeps your records and applies the published rules. You stay responsible for your returns, and where a council hasn't published a detail yet, LevyNudge tells you rather than guessing.",
   },
   {
     q: "I only have one flat. Is it worth it?",
@@ -68,7 +68,7 @@ export default function LandingPage() {
         <div>
           <h1 className="text-[2.6rem] font-bold leading-[1.05] sm:text-[3.4rem]">The visitor levy, worked out for every booking.</h1>
           <p className="mt-6 max-w-xl text-lg text-ink-soft">
-            Edinburgh, Glasgow, Aberdeen and Cardiff each charge it differently, and more councils are joining. HostLedger reads your Airbnb
+            Edinburgh, Glasgow, Aberdeen and Cardiff each charge it differently, and more councils are joining. LevyNudge reads your Airbnb
             and Booking.com bookings, prepares each quarterly return, and reminds you before every register and licence
             deadline.
           </p>
@@ -112,7 +112,7 @@ export default function LandingPage() {
               ))}
             </tbody>
           </table>
-          <p className="mt-4 text-[0.8125rem] text-muted">Worked out live with the same engine HostLedger uses for your returns.</p>
+          <p className="mt-4 text-[0.8125rem] text-muted">Worked out live with the same engine LevyNudge uses for your returns.</p>
         </figure>
       </section>
 
@@ -121,7 +121,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="max-w-2xl text-3xl font-bold">In 2027, the rules change almost every month</h2>
           <p className="mt-3 max-w-2xl text-ink-soft">
-            Each change has its own start date, its own rates, and often applies to bookings you&apos;ve already taken. HostLedger tracks them
+            Each change has its own start date, its own rates, and often applies to bookings you&apos;ve already taken. LevyNudge tracks them
             for the places you let.
           </p>
           <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -144,7 +144,7 @@ export default function LandingPage() {
           {[
             {
               t: "Add your property",
-              b: "Enter the postcode and HostLedger suggests the levy area, then lists the register and licence rules that apply there.",
+              b: "Enter the postcode and LevyNudge suggests the levy area, then lists the register and licence rules that apply there.",
             },
             {
               t: "Bring in your bookings",
@@ -257,7 +257,7 @@ export default function LandingPage() {
             <Link href="/signup" className="font-semibold text-thistle underline">
               Create a free account
             </Link>{" "}
-            and HostLedger will track it for you.
+            and LevyNudge will track it for you.
           </p>
         </div>
       </section>

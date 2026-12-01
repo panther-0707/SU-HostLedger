@@ -5,11 +5,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "HostLedger: visitor levy and tax admin for UK holiday-let hosts",
-    template: "%s · HostLedger",
+    default: "LevyNudge: visitor levy and tax admin for UK holiday-let hosts",
+    template: "%s · LevyNudge",
   },
   description:
-    "Bring in your Airbnb and Booking.com bookings and HostLedger works out the visitor levy, prepares your quarterly returns, and reminds you about registers and licences.",
+    "Bring in your Airbnb and Booking.com bookings and LevyNudge works out the visitor levy, prepares your quarterly returns, and reminds you about registers and licences.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

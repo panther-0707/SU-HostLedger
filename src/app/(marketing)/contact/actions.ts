@@ -34,7 +34,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
     await sendEmail({
       to: owner,
       replyTo: parsed.data.email,
-      subject: `HostLedger contact: ${parsed.data.name}`,
+      subject: `LevyNudge contact: ${parsed.data.name}`,
       text: `From: ${parsed.data.name} <${parsed.data.email}>\n\n${parsed.data.message}`,
     });
   }

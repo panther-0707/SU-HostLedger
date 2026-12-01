@@ -1,5 +1,5 @@
 /**
- * Creates the HostLedger prices and webhook in your Stripe account and prints the settings to paste into ~/hostledger.env.
+ * Creates the LevyNudge prices and webhook in your Stripe account and prints the settings to paste into ~/hostledger.env.
  *
  *   ./deploy/run.sh stripe:setup           (asks for your secret key)
  *   WRITE_ENV=1 ./deploy/run.sh stripe:setup   (also saves the settings into ~/hostledger.env)

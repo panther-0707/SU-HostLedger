@@ -224,8 +224,8 @@ export default async function ReturnPage({ params }: { params: Promise<{ jurisdi
       })}
 
       <p className="border-t border-line pt-5 text-[0.8125rem] text-muted">
-        Prepared by HostLedger on {formatDate(today, "long")} from the bookings you recorded, using {j.authority}&apos;s published rules
-        (checked {formatDate(j.lastChecked, "long")}). HostLedger is software, not tax advice: you&apos;re responsible for the return you submit.
+        Prepared by LevyNudge on {formatDate(today, "long")} from the bookings you recorded, using {j.authority}&apos;s published rules
+        (checked {formatDate(j.lastChecked, "long")}). LevyNudge is software, not tax advice: you&apos;re responsible for the return you submit.
       </p>
     </>
   );

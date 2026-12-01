@@ -8,13 +8,13 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy policy">
       <p>
-        This explains what personal information HostLedger collects, why, and what you can do about it. It&apos;s written for hosts using
-        HostLedger and for visitors to this website.
+        This explains what personal information LevyNudge collects, why, and what you can do about it. It&apos;s written for hosts using
+        LevyNudge and for visitors to this website.
       </p>
 
       <h2>Who we are</h2>
       <p>
-        HostLedger is run by <Operator />. For the information in your own account we are the &quot;controller&quot; under UK data protection law. Contact us
+        LevyNudge is run by <Operator />. For the information in your own account we are the &quot;controller&quot; under UK data protection law. Contact us
         at <ContactLine />.
       </p>
 
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
       <h2>Your guests&apos; information</h2>
       <p>
         When you enter a guest&apos;s name you decide why and how it&apos;s used, which makes you responsible for it. We only store it for you and use it to
-        run HostLedger, so for that information we act as your &quot;processor&quot;. Only add what you need. HostLedger works fine with just a booking reference.
+        run LevyNudge, so for that information we act as your &quot;processor&quot;. Only add what you need. LevyNudge works fine with just a booking reference.
       </p>
 
       <h2>Why we use it</h2>
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
         <li>To take payment and keep records for tax and accounting (contract and legal obligation).</li>
         <li>To keep the service secure and fix faults (legitimate interests).</li>
       </ul>
-      <p>We don&apos;t sell your information, and there is no advertising or tracking on HostLedger.</p>
+      <p>We don&apos;t sell your information, and there is no advertising or tracking on LevyNudge.</p>
 
       <h2>Who else handles it</h2>
       <ul>

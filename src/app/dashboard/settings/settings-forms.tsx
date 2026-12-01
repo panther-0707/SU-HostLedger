@@ -21,7 +21,7 @@ export function ProfileForm({ name, otherIncome }: { name: string; otherIncome: 
       <Field
         label="Other yearly self-employed or property income (£)"
         htmlFor="otherIncome"
-        hint="Income HostLedger doesn't see, like a long-term let or freelance work. It counts towards the Making Tax Digital threshold."
+        hint="Income LevyNudge doesn't see, like a long-term let or freelance work. It counts towards the Making Tax Digital threshold."
       >
         <Input id="otherIncome" name="otherIncome" inputMode="decimal" defaultValue={otherIncome} placeholder="0" />
       </Field>

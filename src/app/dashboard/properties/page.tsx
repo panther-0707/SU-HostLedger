@@ -29,7 +29,7 @@ export default async function PropertiesPage() {
       {properties.length === 0 ? (
         <EmptyState
           title="Add your first property"
-          body="Tell HostLedger where your let is and it will work out which rules apply to it."
+          body="Tell LevyNudge where your let is and it will work out which rules apply to it."
           action={<LinkButton href="/dashboard/properties/new">Add property</LinkButton>}
         />
       ) : (

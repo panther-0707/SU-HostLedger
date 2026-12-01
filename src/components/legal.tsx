@@ -6,7 +6,7 @@ export const LEGAL_UPDATED = "1 December 2026";
 
 /** Who is responsible for the service, in words that stay true before and after you form a company. */
 export function Operator() {
-  return <>{site.legalEntity ?? "HostLedger, run by an individual based in Edinburgh, Scotland"}</>;
+  return <>{site.legalEntity ?? "LevyNudge, run by an individual based in Edinburgh, Scotland"}</>;
 }
 
 export function ContactLine() {

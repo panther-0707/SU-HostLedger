@@ -1,5 +1,5 @@
 [Unit]
-Description=HostLedger deadline reminder emails (daily)
+Description=LevyNudge deadline reminder emails (daily)
 
 [Timer]
 OnCalendar=*-*-* 08:00:00 Europe/London

@@ -128,7 +128,7 @@ function levyAlerts(j: Jurisdiction, props: CalendarProperty[], input: CalendarI
         severity: input.filedPeriods.has(key) ? "done" : "info",
         date: p.end,
         title: `${j.name} levy: ${p.label} period ends`,
-        body: `${j.filing.platform} hasn't published exact return dates yet. HostLedger has the figures ready when it does.`,
+        body: `${j.filing.platform} hasn't published exact return dates yet. LevyNudge has the figures ready when it does.`,
         href,
         propertyIds: ids,
         jurisdictionId: j.id,
@@ -189,7 +189,7 @@ function licenceAlerts(input: CalendarInput): ComplianceAlert[] {
         severity: "info",
         date: null,
         title: `Add the short-term let licence for ${p.name}`,
-        body: "Short-term lets in Scotland need a council licence. Add the number and expiry date so HostLedger can remind you before it runs out.",
+        body: "Short-term lets in Scotland need a council licence. Add the number and expiry date so LevyNudge can remind you before it runs out.",
         href: `/dashboard/properties/${p.id}`,
         propertyIds: [p.id],
       });

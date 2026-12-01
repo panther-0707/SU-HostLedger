@@ -18,7 +18,7 @@ export default async function RulesPage() {
     <>
       <PageHeader
         title="Rules by area"
-        description="The rules HostLedger uses for each place, in plain English, with links to the official source. Where a council hasn't published a detail yet, we say so."
+        description="The rules LevyNudge uses for each place, in plain English, with links to the official source. Where a council hasn't published a detail yet, we say so."
       />
       <div className="flex flex-col gap-12">
         {NATIONS.map((n) => (

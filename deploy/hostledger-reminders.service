@@ -1,5 +1,5 @@
 [Unit]
-Description=HostLedger deadline reminder emails
+Description=LevyNudge deadline reminder emails
 
 [Service]
 Type=oneshot

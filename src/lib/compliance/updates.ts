@@ -2,7 +2,7 @@ import type { ISODate } from "@/lib/dates";
 import type { Nation } from "@/lib/levy/types";
 
 /**
- * "What's changing": rule changes HostLedger is tracking.
+ * "What's changing": rule changes LevyNudge is tracking.
  * Shown on the deadlines page, filtered to the nations a host has properties in.
  */
 export interface RegulationUpdate {

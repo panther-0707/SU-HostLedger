@@ -93,7 +93,7 @@ export function mtdStatus(incomeByTaxYear: Record<number, Pence | undefined>): M
     mandatedFromTaxYear: null,
     mandatedFrom: null,
     explanation:
-      "On the figures in HostLedger you're under the thresholds so far. MTD will reach qualifying income over £20,000 from 6 April 2028.",
+      "On the figures in LevyNudge you're under the thresholds so far. MTD will reach qualifying income over £20,000 from 6 April 2028.",
   };
 }
 

@@ -185,7 +185,7 @@ export function Calculator({ today }: { today: string }) {
         <p className="mt-6 text-sm text-ink-soft">
           Got more than one booking?{" "}
           <Link href="/signup" className="font-semibold text-thistle underline">
-            HostLedger does every booking and the quarterly return
+            LevyNudge does every booking and the quarterly return
           </Link>
           .
         </p>

@@ -38,7 +38,7 @@ export default async function ReturnsPage() {
           body={
             levyProps.length
               ? `The levy in ${[...new Set(levyProps.map((p) => getJurisdiction(p.jurisdictionId).name))].join(" and ")} hasn't started yet. Your first return will appear here when it does.`
-              : "None of your properties are in an area with a visitor levy yet. HostLedger will add returns as soon as a levy starts."
+              : "None of your properties are in an area with a visitor levy yet. LevyNudge will add returns as soon as a levy starts."
           }
           action={<LinkButton variant="secondary" href="/dashboard/deadlines">See upcoming deadlines</LinkButton>}
         />

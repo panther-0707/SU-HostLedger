@@ -1,5 +1,5 @@
 [Unit]
-Description=HostLedger database backup (daily)
+Description=LevyNudge database backup (daily)
 
 [Timer]
 OnCalendar=*-*-* 03:30:00 Europe/London

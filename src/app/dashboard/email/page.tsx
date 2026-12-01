@@ -14,12 +14,12 @@ export default async function EmailPage() {
     <>
       <PageHeader
         title="Add a booking from an email"
-        description="Paste a booking confirmation from Airbnb, Booking.com or a guest, and HostLedger fills in the booking for you."
+        description="Paste a booking confirmation from Airbnb, Booking.com or a guest, and LevyNudge fills in the booking for you."
       />
       {properties.length === 0 ? (
         <EmptyState
           title="Add a property first"
-          body="Bookings need a property so HostLedger knows which rules apply."
+          body="Bookings need a property so LevyNudge knows which rules apply."
           action={<LinkButton href="/dashboard/properties/new">Add property</LinkButton>}
         />
       ) : (

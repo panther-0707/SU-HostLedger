@@ -161,7 +161,7 @@ export function ImportFlow({
         <FileUp className="size-8 text-thistle" aria-hidden />
         <span className="font-semibold">{fileName ? fileName : "Choose a CSV file or drop it here"}</span>
         <span className="text-sm text-muted">
-          {propertyMode ? "Airbnb, Booking.com or the HostLedger template" : "Choose a property first"}
+          {propertyMode ? "Airbnb, Booking.com or the LevyNudge template" : "Choose a property first"}
         </span>
         <input
           type="file"
@@ -260,7 +260,7 @@ export function ImportFlow({
             <dd className="mt-1 text-muted">
               Fill in the{" "}
               <a href="/dashboard/import/template" className="font-semibold text-thistle underline">
-                HostLedger template
+                LevyNudge template
               </a>{" "}
               from your spreadsheet.
             </dd>

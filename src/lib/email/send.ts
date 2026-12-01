@@ -10,7 +10,7 @@ export interface Email {
 export type SendResult = { ok: true; via: "smtp" | "resend" | "outbox" } | { ok: false; error: string };
 
 function fromAddress(): string {
-  return process.env.EMAIL_FROM || "HostLedger <no-reply@localhost>";
+  return process.env.EMAIL_FROM || "LevyNudge <no-reply@localhost>";
 }
 
 /**

@@ -21,7 +21,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ jurisdiction: 
   const j = getJurisdiction(jurisdiction);
 
   const rows: (string | number | null)[][] = [
-    ["HostLedger levy return", `${j.name} ${group.period.label}`],
+    ["LevyNudge levy return", `${j.name} ${group.period.label}`],
     ["Period", `${group.period.start} to ${group.period.end}`],
     ["Levy due", penceToDecimal(group.levyDuePence)],
     ["Retained by provider", penceToDecimal(group.levyDuePence - group.payablePence)],
@@ -92,7 +92,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ jurisdiction: 
   return new Response(body, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="hostledger-${jurisdiction}-${period}.csv"`,
+      "content-disposition": `attachment; filename="levynudge-${jurisdiction}-${period}.csv"`,
       "cache-control": "private, no-store",
     },
   });

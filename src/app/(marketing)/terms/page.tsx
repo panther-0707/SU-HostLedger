@@ -8,21 +8,21 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of service">
       <p>
-        These are the terms for using HostLedger. By creating an account you agree to them. If you don&apos;t agree, please don&apos;t use the service.
+        These are the terms for using LevyNudge. By creating an account you agree to them. If you don&apos;t agree, please don&apos;t use the service.
       </p>
 
       <h2>Who we are</h2>
       <p>
-        HostLedger is provided by <Operator />. Contact us at <ContactLine />.
+        LevyNudge is provided by <Operator />. Contact us at <ContactLine />.
       </p>
 
-      <h2>What HostLedger does, and what it doesn&apos;t</h2>
+      <h2>What LevyNudge does, and what it doesn&apos;t</h2>
       <p>
-        HostLedger helps short-term let hosts keep records and prepare visitor levy returns, deadline reminders and income and expense figures.
+        LevyNudge helps short-term let hosts keep records and prepare visitor levy returns, deadline reminders and income and expense figures.
         <strong> It does not submit anything to a council or HMRC for you.</strong> You are responsible for checking the figures and for filing and paying on time.
       </p>
       <p>
-        HostLedger is software, not tax, legal or accounting advice. We check our rules against official council and government sources, but levy rules are new,
+        LevyNudge is software, not tax, legal or accounting advice. We check our rules against official council and government sources, but levy rules are new,
         differ by area and change, and some councils haven&apos;t published every detail. Where we aren&apos;t sure, the app says so. If something matters
         financially, confirm it with your council, HMRC or a qualified adviser.
       </p>
@@ -53,7 +53,7 @@ export default function TermsPage() {
 
       <h2>Acceptable use</h2>
       <p>
-        Don&apos;t break the law with HostLedger, try to get into other people&apos;s accounts, overload or probe the service, or copy it to build a competing product.
+        Don&apos;t break the law with LevyNudge, try to get into other people&apos;s accounts, overload or probe the service, or copy it to build a competing product.
       </p>
 
       <h2>Your data</h2>
@@ -67,7 +67,7 @@ export default function TermsPage() {
 
       <h2>Availability</h2>
       <p>
-        We work to keep HostLedger running and back up your data regularly, but we can&apos;t promise it will always be available or error-free. Keep your own copies of
+        We work to keep LevyNudge running and back up your data regularly, but we can&apos;t promise it will always be available or error-free. Keep your own copies of
         returns you&apos;ve filed.
       </p>
 
@@ -80,7 +80,7 @@ export default function TermsPage() {
 
       <h2>Ending things</h2>
       <p>
-        You can stop using HostLedger and delete your account whenever you like. We may suspend or close an account that breaks these terms, giving notice where we reasonably can.
+        You can stop using LevyNudge and delete your account whenever you like. We may suspend or close an account that breaks these terms, giving notice where we reasonably can.
       </p>
 
       <h2>Changes and law</h2>

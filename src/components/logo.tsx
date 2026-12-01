@@ -13,9 +13,9 @@ export function LogoMark({ className = "size-7" }: { className?: string }) {
 
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2 rounded-md" aria-label="HostLedger home">
+    <Link href={href} className="inline-flex items-center gap-2 rounded-md" aria-label="LevyNudge home">
       <LogoMark />
-      <span className="font-display text-[1.2rem] font-bold tracking-tight">HostLedger</span>
+      <span className="font-display text-[1.2rem] font-bold tracking-tight">LevyNudge</span>
     </Link>
   );
 }

@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   const { start, end } = taxYearBounds(year);
 
   const rows: (string | number)[][] = [
-    ["HostLedger MTD figures", taxYearLabel(year)],
+    ["LevyNudge MTD figures", taxYearLabel(year)],
     [],
     ["quarter", "period_start", "period_end", "update_due", "income", "expenses", "profit", "ytd_income", "ytd_expenses"],
     ...o.quarters.map((q) => [
@@ -44,7 +44,7 @@ export async function GET(req: Request) {
   return new Response(rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n", {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="hostledger-mtd-${year}.csv"`,
+      "content-disposition": `attachment; filename="levynudge-mtd-${year}.csv"`,
       "cache-control": "private, no-store",
     },
   });

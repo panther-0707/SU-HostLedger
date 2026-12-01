@@ -14,7 +14,7 @@ describe("detectFormat", () => {
 });
 
 describe("parseBookingsCsv", () => {
-  it("parses the HostLedger template", () => {
+  it("parses the LevyNudge template", () => {
     const r = parseBookingsCsv(templateCsv());
     expect(r.format).toBe("hostledger");
     expect(r.rows).toHaveLength(2);

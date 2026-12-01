@@ -77,7 +77,7 @@ export function EmailFlow({ properties, aiOn }: { properties: BookingFormPropert
           hint={
             aiOn
               ? "Read with AI, with the built-in rules as a fallback. Nothing is saved until you add the booking."
-              : "Read with HostLedger's built-in rules, which know Airbnb and Booking.com emails. Nothing is saved until you add the booking."
+              : "Read with LevyNudge's built-in rules, which know Airbnb and Booking.com emails. Nothing is saved until you add the booking."
           }
         >
           <Textarea id="email-text" rows={10} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the email text here" />

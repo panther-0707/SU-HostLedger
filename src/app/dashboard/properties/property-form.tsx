@@ -102,7 +102,7 @@ export function PropertyForm({ property }: { property?: Property }) {
           <Checkbox
             name="pricesIncludeVat"
             label="The prices I enter include VAT"
-            hint="HostLedger will take the VAT off before working out the levy."
+            hint="LevyNudge will take the VAT off before working out the levy."
             defaultChecked={property?.pricesIncludeVat ?? true}
           />
         )}

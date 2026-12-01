@@ -30,7 +30,7 @@ export function LoginForm({ next, demo }: { next?: string; demo: boolean }) {
         {pending ? "Signing in…" : "Sign in"}
       </Button>
       <p className="text-center text-sm text-muted">
-        New to HostLedger?{" "}
+        New to LevyNudge?{" "}
         <Link href="/signup" className="font-semibold text-thistle underline-offset-2 hover:underline">
           Create an account
         </Link>
