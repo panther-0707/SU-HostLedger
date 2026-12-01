@@ -36,13 +36,13 @@ const PLANS = [
 
 export default function PricingPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-14">
+    <div className="mx-auto max-w-4xl px-5 py-14">
       <h1 className="text-[2.6rem] font-bold">Pricing</h1>
       <p className="mt-3 max-w-2xl text-lg text-ink-soft">
         Pay per property, so one flat costs one flat&apos;s worth. Every plan starts with 30 days free and no card.
       </p>
 
-      <div className="mt-10 grid gap-6 lg:max-w-3xl lg:grid-cols-2">
+      <div className="mt-10 grid gap-6 sm:grid-cols-2">
         {PLANS.map((p) => (
           <section
             key={p.name}
