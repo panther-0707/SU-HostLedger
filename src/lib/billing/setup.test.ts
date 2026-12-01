@@ -29,7 +29,7 @@ describe("setupStripe", () => {
     expect(r.env).toMatchObject({ STRIPE_SECRET_KEY: "sk_test_123", STRIPE_PRICE_HOST: "price_1", STRIPE_PRICE_HOST_MTD: "price_2", STRIPE_WEBHOOK_SECRET: "whsec_abc" });
     const priceBodies = calls.filter((c) => c.method === "POST" && c.path === "/prices").map((c) => decodeURIComponent(c.body));
     expect(priceBodies[0]).toContain("unit_amount=900");
-    expect(priceBodies[1]).toContain("unit_amount=1900");
+    expect(priceBodies[1]).toContain("unit_amount=1400");
     expect(priceBodies[0]).toContain("currency=gbp");
     expect(priceBodies[0]).toContain("recurring[interval]=month");
     const hook = decodeURIComponent(calls.find((c) => c.method === "POST" && c.path === "/webhook_endpoints")!.body);
@@ -39,7 +39,7 @@ describe("setupStripe", () => {
 
   it("reuses what exists instead of duplicating", async () => {
     const { f, calls } = fakeStripe({
-      prices: { hostledger_host_monthly: "price_a", hostledger_host_mtd_monthly: "price_b" },
+      prices: { hostledger_host_monthly: "price_a", hostledger_host_mtd_monthly_14: "price_b" },
       hooks: [{ id: "we_1", url: "https://panther.tardis.ac/api/stripe/webhook" }],
     });
     const r = await setupStripe("sk_live_123", "https://panther.tardis.ac", f);

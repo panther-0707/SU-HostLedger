@@ -33,7 +33,7 @@ const PLANS = [
   },
   {
     name: "Host + MTD",
-    price: "£19",
+    price: "£14",
     per: "per property a month",
     blurb: "Adds Making Tax Digital, for hosts whose income has reached the thresholds.",
     features: ["Everything in Host", "Income and expenses by HMRC quarter", "Check when MTD applies to you", "Quarterly figures as CSV"],

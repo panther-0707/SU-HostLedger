@@ -11,7 +11,7 @@ export const PLANS: Record<PlanId, { name: string; pricePence: number; priceEnv:
   },
   host_mtd: {
     name: "Host + MTD",
-    pricePence: 1900,
+    pricePence: 1400,
     priceEnv: "STRIPE_PRICE_HOST_MTD",
     blurb: "Everything in Host, plus Making Tax Digital quarterly figures.",
   },

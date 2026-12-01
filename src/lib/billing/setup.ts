@@ -11,7 +11,7 @@ interface Plan {
 
 const PLANS: Plan[] = [
   { key: "host", name: "HostLedger Host", pence: 900, lookupKey: "hostledger_host_monthly" },
-  { key: "host_mtd", name: "HostLedger Host + MTD", pence: 1900, lookupKey: "hostledger_host_mtd_monthly" },
+  { key: "host_mtd", name: "HostLedger Host + MTD", pence: 1400, lookupKey: "hostledger_host_mtd_monthly_14" },
 ];
 
 const EVENTS = [

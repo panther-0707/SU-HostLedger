@@ -213,7 +213,7 @@ export default function LandingPage() {
           <div>
             <h2 className="text-3xl font-bold">£9 per property a month</h2>
             <p className="mt-2 max-w-xl text-ink-soft">
-              That&apos;s £108 a year for each let. £19 a month with Making Tax Digital. Free for 30 days, and the calculator is always
+              That&apos;s £108 a year for each let. £14 a month with Making Tax Digital. Free for 30 days, and the calculator is always
               free.
             </p>
           </div>
