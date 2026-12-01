@@ -48,7 +48,8 @@ with one flat has the same quarterly return and the same penalties.
 
 ## Quick start
 
-Needs Node.js 20.9 or newer.
+Needs **Node.js 22.13 or newer** (check with `node -v`). Nothing needs compiling, so it installs the same
+way on Windows, macOS and Linux.
 
 ```bash
 npm install
@@ -90,7 +91,8 @@ All optional.
 ## How it's built
 
 - **Next.js 16** (App Router, server actions), **React 19**, **Tailwind CSS 4**, TypeScript.
-- **SQLite** via `better-sqlite3`, with plain SQL and a tiny migration runner (`src/lib/db`).
+- **SQLite** built into Node.js (`node:sqlite`), so there are no native modules to compile. Plain SQL and a
+  tiny migration runner (`src/lib/db`).
 - Email and password accounts: bcrypt password hashes, random session tokens stored as SHA-256 hashes, and
   httpOnly cookies. Every query is scoped to the signed-in user (`src/lib/data/repo.ts`).
 
