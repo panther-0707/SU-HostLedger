@@ -34,7 +34,11 @@ export async function sendEmail(email: Email): Promise<SendResult> {
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: fromAddress(), to: [email.to], subject: email.subject, text: email.text, reply_to: email.replyTo }),
       });
-      if (!res.ok) return { ok: false, error: `Resend returned ${res.status}: ${(await res.text()).slice(0, 200)}` };
+      if (!res.ok) {
+        const error = `Resend returned ${res.status}: ${(await res.text()).slice(0, 200)}`;
+        console.error(`Email to ${email.to} failed: ${error}`);
+        return { ok: false, error };
+      }
       return { ok: true, via: "resend" };
     }
     getDb()
@@ -43,6 +47,8 @@ export async function sendEmail(email: Email): Promise<SendResult> {
     if (process.env.NODE_ENV !== "production") console.log(`\n[email to ${email.to}] ${email.subject}\n${email.text}\n`);
     return { ok: true, via: "outbox" };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    const error = e instanceof Error ? e.message : String(e);
+    console.error(`Email to ${email.to} failed: ${error}`); // shows up in journalctl
+    return { ok: false, error };
   }
 }

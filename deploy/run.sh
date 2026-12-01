@@ -2,6 +2,7 @@
 # Runs an npm script against the LIVE database with the server's settings, e.g.
 #   ./deploy/run.sh demo:remove
 #   ./deploy/run.sh backup
+#   ./deploy/run.sh email:test you@gmail.com
 set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a
